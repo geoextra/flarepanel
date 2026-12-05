@@ -12,6 +12,9 @@ export type ReplayRecorderConfig = {
   fullSnapshotIntervalMs?: number;
   maxEventsPerChunk?: number;
   maxPayloadBytes?: number;
+  recordCanvas?: boolean;
+  canvasFps?: number;
+  canvasQuality?: number;
 };
 
 // A full snapshot copies the whole page, so how often one is taken decides
@@ -19,6 +22,14 @@ export type ReplayRecorderConfig = {
 // interval as PostHog. rrweb only checks it when it records an event, so an
 // idle page takes no extra snapshots.
 const DEFAULT_FULL_SNAPSHOT_INTERVAL_MS = 5 * 60 * 1000;
+
+// A canvas is recorded as pictures of it, taken on a timer: the only way
+// that works for every kind of context (2D, WebGL, WebGPU). rrweb drops a
+// picture that equals the one before, so a canvas that stands still costs
+// nothing; two a second follows an interface without flooding the chunks.
+const DEFAULT_CANVAS_FPS = 2;
+const DEFAULT_CANVAS_QUALITY = 0.5;
+const CANVAS_IMAGE_TYPE = 'image/webp';
 
 export type ReplayChunkPayload = {
   chunk_index: number;
@@ -139,6 +150,16 @@ export function startReplayRecorder(
     blockSelector: `${config.blockSelector ?? DEFAULT_BLOCK_SELECTOR}, ${HIDDEN_INPUT_SELECTOR}`,
     blockClass: config.blockClass,
     ignoreSelector: config.ignoreSelector,
+    ...(config.recordCanvas
+      ? {
+          recordCanvas: true,
+          sampling: { canvas: config.canvasFps ?? DEFAULT_CANVAS_FPS },
+          dataURLOptions: {
+            type: CANVAS_IMAGE_TYPE,
+            quality: config.canvasQuality ?? DEFAULT_CANVAS_QUALITY,
+          },
+        }
+      : {}),
   });
 
   flushTimer = setInterval(() => {

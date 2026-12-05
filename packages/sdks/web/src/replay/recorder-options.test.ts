@@ -6,6 +6,9 @@ interface RecordOptions {
   maskAllInputs?: boolean;
   maskTextSelector?: string;
   blockSelector?: string;
+  recordCanvas?: boolean;
+  sampling?: { canvas?: number };
+  dataURLOptions?: { type?: string; quality?: number };
 }
 
 let recordOptions: RecordOptions = {};
@@ -75,5 +78,35 @@ describe('full snapshot interval', () => {
     startReplayRecorder({ fullSnapshotIntervalMs: 60_000 }, () => undefined);
 
     expect(recordOptions.checkoutEveryNms).toBe(60_000);
+  });
+});
+
+describe('canvas recording', () => {
+  test('is off unless asked for', () => {
+    startReplayRecorder({}, () => undefined);
+
+    expect(recordOptions.recordCanvas).toBeUndefined();
+    expect(recordOptions.sampling).toBeUndefined();
+  });
+
+  test('takes pictures of the canvas on a timer, as WebP', () => {
+    startReplayRecorder({ recordCanvas: true }, () => undefined);
+
+    expect(recordOptions.recordCanvas).toBe(true);
+    expect(recordOptions.sampling).toEqual({ canvas: 2 });
+    expect(recordOptions.dataURLOptions).toEqual({
+      type: 'image/webp',
+      quality: 0.5,
+    });
+  });
+
+  test('rate and quality can be set', () => {
+    startReplayRecorder(
+      { recordCanvas: true, canvasFps: 4, canvasQuality: 0.8 },
+      () => undefined
+    );
+
+    expect(recordOptions.sampling).toEqual({ canvas: 4 });
+    expect(recordOptions.dataURLOptions?.quality).toBe(0.8);
   });
 });

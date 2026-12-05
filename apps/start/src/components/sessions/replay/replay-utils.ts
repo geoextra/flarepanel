@@ -33,6 +33,7 @@ const SOURCE_MOUSE_INTERACTION = 2;
 const SOURCE_SCROLL = 3;
 const SOURCE_INPUT = 5;
 const SOURCE_TOUCH_MOVE = 6;
+const SOURCE_CANVAS_MUTATION = 9;
 const INTERACTION_CLICK = 2;
 const USER_SOURCES = new Set([
   SOURCE_MOUSE_MOVE,
@@ -133,6 +134,15 @@ export function getRecordedDimensions(
     }
   }
   return null;
+}
+
+/** Whether the recording carries canvas frames (the SDK's `recordCanvas`). */
+export function hasCanvasFrames(events: ReplayRecordEvent[]): boolean {
+  return events.some(
+    (event) =>
+      event.type === RRWEB_INCREMENTAL &&
+      (event.data as IncrementalData | null)?.source === SOURCE_CANVAS_MUTATION
+  );
 }
 
 interface IncrementalData {

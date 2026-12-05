@@ -13,7 +13,11 @@ import {
   SPEED_OPTIONS,
   useReplayContext,
 } from './replay-context';
-import { getRecordedDimensions, type ReplayRecordEvent } from './replay-utils';
+import {
+  getRecordedDimensions,
+  hasCanvasFrames,
+  type ReplayRecordEvent,
+} from './replay-utils';
 import { cn } from '@/utils/cn';
 
 import 'rrweb-player/dist/style.css';
@@ -213,6 +217,10 @@ export function ReplayPlayer({
             speedOption: [...SPEED_OPTIONS],
             skipInactive: DEFAULT_SKIP_INACTIVE,
             mouseTail: MOUSE_TAIL,
+            // Drawing recorded canvas frames makes rrweb allow scripts in the
+            // replay's sandboxed iframe, so only recordings that have such
+            // frames get it.
+            UNSAFE_replayCanvas: hasCanvasFrames(events),
           },
         }) as unknown as ReplayPlayerInstance;
         playerRef.current = player;

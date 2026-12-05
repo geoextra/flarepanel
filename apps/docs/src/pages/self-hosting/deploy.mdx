@@ -183,7 +183,7 @@ AI calls sent with `@flarepanel/ai` (or `op.ai`) are stored per call in the proj
 
 ## Session replay
 
-Turn it on in the web SDK with `sessionReplay: { enabled: true }` (and `sampleRate` to record a share of sessions). Inputs and text are masked by default. Each recorded chunk (about every 10 seconds of activity) is stored gzip-compressed as one R2 object under `replays/<project>/<session>/`, and the project's Durable Object marks the session so the Sessions pages show **Watch replay**. Chunks for sessions the project never saw are refused.
+Turn it on in the web SDK with `sessionReplay: { enabled: true }` (and `sampleRate` to record a share of sessions). Inputs and text are masked by default. A page that draws its interface into a `<canvas>` (WebGL, WebGPU, WASM apps) is an empty box in the replay unless you add `recordCanvas: true`: the canvas is then recorded as pictures of it, twice a second (`canvasFps`) and only when it changed, and nothing drawn on it is masked. Each recorded chunk (about every 10 seconds of activity) is stored gzip-compressed as one R2 object under `replays/<project>/<session>/`, and the project's Durable Object marks the session so the Sessions pages show **Watch replay**. Chunks for sessions the project never saw are refused.
 
 Every organization records, up to **10,000 recorded sessions a month** each. That keeps a small install inside R2's free writes; past it, new sessions are not recorded until the 1st of next month (sessions already recording finish), and nothing breaks. To change it:
 

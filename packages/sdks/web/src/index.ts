@@ -35,6 +35,21 @@ export type SessionReplayOptions = {
   maxEventsPerChunk?: number;
   maxPayloadBytes?: number;
   /**
+   * Record what `<canvas>` elements show, as pictures taken on a timer.
+   * Defaults to false. Turn it on for pages that draw their interface into a
+   * canvas (WebGL, WebGPU, WASM apps): without it the replay shows an empty
+   * box there. Masking does not reach into a canvas, so everything drawn on
+   * it is recorded; keep a canvas out with `blockSelector`.
+   */
+  recordCanvas?: boolean;
+  /** Canvas pictures per second when `recordCanvas` is on. Defaults to 2. */
+  canvasFps?: number;
+  /**
+   * Image quality of the canvas pictures (WebP), from 0 to 1. Defaults to
+   * 0.5. A picture larger than `maxPayloadBytes` is dropped.
+   */
+  canvasQuality?: number;
+  /**
    * URL to the replay recorder script.
    * Only used when loading the SDK via a script tag (IIFE / op1.js).
    * When using the npm package with a bundler this option is ignored
