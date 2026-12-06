@@ -116,6 +116,19 @@ bunx wrangler d1 create flarepanel-geo
 
 After the next deploy the API loads [DB-IP's free City Lite database](https://db-ip.com/db/download/ip-to-city-lite) (CC BY 4.0) by itself, in steps of about 4 MB, and refreshes it on the 2nd of each month, switching to the new copy only once it is complete. About 7.8 million ranges, roughly 0.5 GB of D1 and 8.3 million row writes a month, inside Workers Paid. Without the binding, these events get no location and the IP lookup tool only answers for the caller's own address.
 
+### Keep the data in the EU (optional)
+
+Cloudflare can restrict where data is stored to a jurisdiction (`eu`, or `fedramp`). It is chosen when a resource is created and cannot be changed afterwards, so decide before the first deploy:
+
+```bash
+bunx wrangler d1 create flarepanel --jurisdiction eu
+bunx wrangler queues create flarepanel-jobs --jurisdiction eu
+bunx wrangler queues create flarepanel-jobs-dlq --jurisdiction eu
+bunx wrangler r2 bucket create flarepanel-events --jurisdiction eu
+```
+
+In `apps/worker/wrangler.jsonc`, add `"jurisdiction": "eu"` to the `EVENTS_ARCHIVE` bucket and `"FLAREPANEL_JURISDICTION": "eu"` to `vars`: the second keeps the Durable Objects, where each project's events and sessions live, in the jurisdiction. `wrangler r2` commands for that bucket then need `--jurisdiction eu` too. An install that already has data starts with empty Durable Objects when the variable is added: the same name is a different object in each jurisdiction.
+
 ### Expire AI text and session replays in R2
 
 Prompt and response text of [AI calls](#ai-analytics) and [session replays](#session-replay) are kept 30 days, like OpenPanel's. Add lifecycle rules so R2 removes them after that:

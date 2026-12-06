@@ -116,6 +116,24 @@ export class CacheApiStore implements CacheStore {
 export interface CloudflarePlatformBindings {
   COORDINATOR: DurableObjectNamespace<CoordinatorDurableObject>;
   PUBSUB_HUB: DurableObjectNamespace<PubSubHubDurableObject>;
+  /** `eu` or `fedramp`: every Durable Object runs and stores its data there. */
+  FLAREPANEL_JURISDICTION?: string;
+}
+
+/**
+ * The namespace restricted to a jurisdiction, when one is set. The same name
+ * is a different object in each jurisdiction, so set it before the first
+ * request: objects made without it stay where they are, with their data.
+ */
+export function inJurisdiction<
+  T extends Rpc.DurableObjectBranded | undefined = undefined,
+>(
+  namespace: DurableObjectNamespace<T>,
+  jurisdiction: string | undefined
+): DurableObjectNamespace<T> {
+  return jurisdiction
+    ? namespace.jurisdiction(jurisdiction as DurableObjectJurisdiction)
+    : namespace;
 }
 
 export async function createCloudflareStores(
@@ -124,7 +142,11 @@ export async function createCloudflareStores(
 ): Promise<PlatformStores> {
   return {
     cache: new CacheApiStore(cache ?? (await caches.open('flarepanel'))),
-    coordination: new DurableCoordinationStore(env.COORDINATOR),
-    pubsub: new DurablePubSub(env.PUBSUB_HUB),
+    coordination: new DurableCoordinationStore(
+      inJurisdiction(env.COORDINATOR, env.FLAREPANEL_JURISDICTION)
+    ),
+    pubsub: new DurablePubSub(
+      inJurisdiction(env.PUBSUB_HUB, env.FLAREPANEL_JURISDICTION)
+    ),
   };
 }

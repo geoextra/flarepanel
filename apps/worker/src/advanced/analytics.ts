@@ -11,6 +11,7 @@ import {
   type AdvancedAnalyticsUsage,
 } from '@flarepanel/core/ingest/cloudflare';
 import { STORED_ADMIN_ROLES } from '@flarepanel/core/modules/organization/organization.constants';
+import { inJurisdiction } from '@flarepanel/platform/cloudflare';
 import type { Env } from '../index';
 import type { AdvancedConfig } from './config';
 import type { BudgetAlert } from './usage-do';
@@ -30,7 +31,9 @@ interface BasinResponse {
 }
 
 function usageStub(env: Env) {
-  return env.BASIN_USAGE.get(env.BASIN_USAGE.idFromName('install'));
+  return inJurisdiction(env.BASIN_USAGE, env.FLAREPANEL_JURISDICTION).getByName(
+    'install'
+  );
 }
 
 async function sendBudgetAlert(

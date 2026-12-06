@@ -112,6 +112,11 @@ export interface Env {
   TRACK_LIMITER?: RateLimit;
   MCP_LIMITER?: RateLimit;
   FLAREPANEL_EVENT_RETENTION_DAYS?: string;
+  /**
+   * `eu` or `fedramp`: every Durable Object runs and stores its data there.
+   * D1 and R2 get theirs when they are created (see the deploy guide).
+   */
+  FLAREPANEL_JURISDICTION?: string;
   /** Cloudflare Email Service; account emails go out through it when bound. */
   EMAIL?: SendEmail;
   /** IP geolocation tables (DB-IP City Lite); optional. */

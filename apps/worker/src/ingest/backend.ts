@@ -33,6 +33,7 @@ import {
 } from '@flarepanel/core';
 import type { BotEventRow } from '@flarepanel/core/ingest/cloudflare';
 import type { CacheStore } from '@flarepanel/platform';
+import { inJurisdiction } from '@flarepanel/platform/cloudflare';
 import { toDots } from '@flarepanel/shared';
 import type { Env } from '../index';
 import { createImportFileStore } from './import-files';
@@ -48,10 +49,13 @@ const ISO_MONTH_LENGTH = 7;
 type ProjectEventsStub = ReturnType<Env['PROJECT_EVENTS']['get']>;
 
 export function projectEventsStub(
-  env: Pick<Env, 'PROJECT_EVENTS'>,
+  env: Pick<Env, 'PROJECT_EVENTS' | 'FLAREPANEL_JURISDICTION'>,
   projectId: string
 ): ProjectEventsStub {
-  return env.PROJECT_EVENTS.get(env.PROJECT_EVENTS.idFromName(projectId));
+  return inJurisdiction(
+    env.PROJECT_EVENTS,
+    env.FLAREPANEL_JURISDICTION
+  ).getByName(projectId);
 }
 
 async function sha256Hex(value: string): Promise<string> {
