@@ -1,0 +1,123 @@
+name: Deploy install
+
+# Deploys an install of this fork to Cloudflare, with its settings (addresses,
+# database, bucket) kept out of the repository: they are JSON in two secrets,
+# laid over the self-hosting templates (scripts/install-config.ts). Not part
+# of flarepanel-dev/flarepanel.
+#
+# Runs after a push to `main`, and once a day to take in what
+# flarepanel-dev/flarepanel has added since: it merges upstream's `main`,
+# pushes the merge here and deploys it. A merge conflict fails the run, and
+# nothing is deployed until it is resolved by hand.
+#
+# Off unless the repository variable DEPLOY_INSTALL is `true`.
+# Secrets:
+#   CLOUDFLARE_API_TOKEN  Workers Scripts, D1, Queues and R2 edit on the
+#                         account, Workers Routes edit on the zone
+#   CLOUDFLARE_ACCOUNT_ID
+#   API_CONFIG            what differs from apps/worker/wrangler.jsonc
+#   DASHBOARD_CONFIG      what differs from apps/start/wrangler.jsonc
+#   SYNC_TOKEN            optional: a token for this repository with the
+#                         `workflow` scope. Without it GitHub refuses to push
+#                         a merge that changes a workflow file; the run then
+#                         deploys the merge all the same and says so, and
+#                         this branch stays behind until someone merges
+#                         upstream by hand.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-install
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: https://github.com/flarepanel-dev/flarepanel.git
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_INSTALL == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Also what the steps below keep out of the log (`install-config run`).
+      API_CONFIG: ${{ secrets.API_CONFIG }}
+      DASHBOARD_CONFIG: ${{ secrets.DASHBOARD_CONFIG }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Merge upstream
+        id: upstream
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          before="$(git rev-parse HEAD)"
+          git fetch --no-tags "${UPSTREAM}" main
+          git merge --no-edit FETCH_HEAD
+          if [ "$(git rev-parse HEAD)" = "${before}" ]; then
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          echo "changed=true" >> "${GITHUB_OUTPUT}"
+          # A push with the workflow's own token starts no second run.
+          if ! git push origin HEAD:main; then
+            echo "::warning::Deploying upstream's changes, but could not push the merge to main (a workflow file changed and SYNC_TOKEN is not set?). Merge flarepanel-dev/flarepanel into main by hand."
+          fi
+
+      # The daily run has nothing to do when upstream has not moved.
+      - name: Anything to deploy?
+        id: plan
+        env:
+          CHANGED: ${{ steps.upstream.outputs.changed }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "schedule" ] && [ "${CHANGED}" = "false" ]; then
+            echo "deploy=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "deploy=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - uses: ./.github/actions/setup
+        if: steps.plan.outputs.deploy == 'true'
+
+      - name: Write the install's configuration
+        if: steps.plan.outputs.deploy == 'true'
+        run: |
+          set -euo pipefail
+          bun scripts/install-config.ts write apps/worker/wrangler.jsonc apps/worker/wrangler.install.json API_CONFIG
+          bun scripts/install-config.ts write apps/start/wrangler.jsonc apps/start/wrangler.install.json DASHBOARD_CONFIG
+
+      - name: Migrate the database
+        if: steps.plan.outputs.deploy == 'true'
+        working-directory: apps/worker
+        run: bun ../../scripts/install-config.ts run -- bunx wrangler d1 migrations apply DB --remote -c wrangler.install.json
+
+      - name: Deploy the API
+        if: steps.plan.outputs.deploy == 'true'
+        working-directory: apps/worker
+        run: bun ../../scripts/install-config.ts run -- bunx wrangler deploy -c wrangler.install.json
+
+      - name: Deploy the dashboard
+        if: steps.plan.outputs.deploy == 'true'
+        working-directory: apps/start
+        env:
+          # The build reads the configuration to deploy from here.
+          WRANGLER_CONFIG: wrangler.install.json
+          NODE_ENV: production
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          set -euo pipefail
+          bun ../../scripts/install-config.ts run -- bun run build
+          bun ../../scripts/install-config.ts run -- bunx wrangler deploy
