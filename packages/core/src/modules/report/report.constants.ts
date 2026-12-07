@@ -226,6 +226,7 @@ export const chartSegments = {
   property_max: 'Max of property',
   property_min: 'Min of property',
   property_p50: 'Median of property',
+  property_p75: '75th percentile of property',
   property_p95: '95th percentile of property',
   property_p99: '99th percentile of property',
 };

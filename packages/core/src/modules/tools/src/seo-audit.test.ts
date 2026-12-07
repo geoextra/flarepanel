@@ -6,6 +6,12 @@ import {
   runSeoAudit,
   type SeoAuditInput,
 } from './seo-audit';
+import {
+  type CrawledPage,
+  collectLinks,
+  parseSitemap,
+  pickPages,
+} from './seo-crawl';
 
 const GOOD_HTML = `<!doctype html>
 <html lang="en">
@@ -29,7 +35,7 @@ const GOOD_HTML = `<!doctype html>
     <h1>Privacy-first analytics</h1>
     <p>${'Acme counts visits without cookies and keeps the data in your region. '.repeat(30)}</p>
     <h2>Features</h2>
-    <img src="/a.png" alt="Dashboard" width="800" height="600">
+    <img src="/a.webp" alt="Dashboard" width="800" height="600">
     <a href="/pricing">See pricing</a>
     <a href="https://x.com/acme" aria-label="Acme on X"><svg></svg></a>
   </main>
@@ -76,7 +82,9 @@ describe('auditPage', () => {
       'Acme analytics: privacy-first product stats'
     );
     expect(result.page.words).toBeGreaterThan(250);
-    expect(result.categories.every((c) => c.score === 100)).toBe(true);
+    expect(
+      result.categories.every((c) => c.score === null || c.score === 100)
+    ).toBe(true);
   });
 
   it('fails an empty page on the basics and gives a fix for each', () => {
@@ -222,6 +230,144 @@ describe('auditPage', () => {
     expect(statusOf(result, 'html-size')).toBe('warn');
     expect(statusOf(result, 'redirects')).toBe('warn');
     expect(result.page.redirects).toBe(2);
+  });
+});
+
+describe('site-wide checks', () => {
+  const page = (
+    path: string,
+    extra: Partial<CrawledPage> = {}
+  ): CrawledPage => ({
+    url: `https://acme.test${path}`,
+    status: 200,
+    title: `Title ${path}`,
+    description: `Description ${path}`,
+    h1Count: 1,
+    canonical: `https://acme.test${path}`,
+    noindex: false,
+    ...extra,
+  });
+
+  it('passes a clean sample and reports it in the result', () => {
+    const result = auditPage(input({ sitePages: [page('/a'), page('/b')] }));
+    for (const id of ['site-status', 'site-basics', 'site-duplicates']) {
+      expect(statusOf(result, id)).toBe('pass');
+    }
+    expect(result.sitePages).toHaveLength(2);
+    expect(result.categories.find((c) => c.id === 'site')?.score).toBe(100);
+  });
+
+  it('flags dead, untitled, duplicate, noindex and non-canonical pages', () => {
+    const result = auditPage(
+      input({
+        sitePages: [
+          page('/gone', { status: 404 }),
+          page('/x', { title: null }),
+          page('/y', { description: 'Same' }),
+          page('/z', { description: 'Same', noindex: true }),
+          page('/w', { canonical: 'https://acme.test/other' }),
+        ],
+      })
+    );
+    expect(statusOf(result, 'site-status')).toBe('fail');
+    expect(statusOf(result, 'site-basics')).toBe('fail');
+    expect(statusOf(result, 'site-duplicates')).toBe('warn');
+    expect(statusOf(result, 'site-noindex')).toBe('warn');
+    expect(statusOf(result, 'site-canonical')).toBe('warn');
+  });
+
+  it('fails broken internal links and only warns for external ones', () => {
+    const internal = auditPage(
+      input({
+        links: [
+          { url: 'https://acme.test/ok', internal: true, status: 200 },
+          { url: 'https://acme.test/gone', internal: true, status: 404 },
+        ],
+      })
+    );
+    expect(statusOf(internal, 'broken-links')).toBe('fail');
+    expect(internal.brokenLinks).toHaveLength(1);
+    const external = auditPage(
+      input({
+        links: [{ url: 'https://other.test/', internal: false, status: null }],
+      })
+    );
+    expect(statusOf(external, 'broken-links')).toBe('warn');
+  });
+
+  it('does not count other sites refusing bots as broken', () => {
+    const result = auditPage(
+      input({
+        links: [
+          { url: 'https://dash.other.test/', internal: false, status: 403 },
+          { url: 'https://linkedin.test/', internal: false, status: 999 },
+          { url: 'https://acme.test/admin', internal: true, status: 403 },
+        ],
+      })
+    );
+    // The internal 403 still counts; the external refusals do not.
+    expect(result.brokenLinks.map((l) => l.url)).toEqual([
+      'https://acme.test/admin',
+    ]);
+    const external = auditPage(
+      input({
+        links: [
+          { url: 'https://dash.other.test/', internal: false, status: 403 },
+        ],
+      })
+    );
+    expect(statusOf(external, 'broken-links')).toBe('pass');
+    expect(external.brokenLinks).toHaveLength(0);
+  });
+
+  it('checks hreflang codes, image formats and article bylines', () => {
+    const html = GOOD_HTML.replace(
+      '</head>',
+      '<link rel="alternate" hreflang="en" href="/"><link rel="alternate" hreflang="english" href="/en"><meta property="og:type" content="article"></head>'
+    ).replace('/a.webp', '/a.jpg');
+    const result = auditPage(input({ html }));
+    expect(statusOf(result, 'hreflang')).toBe('fail');
+    expect(statusOf(result, 'image-format')).toBe('warn');
+    expect(statusOf(result, 'article-trust')).toBe('warn');
+  });
+});
+
+describe('sitemap and link helpers', () => {
+  it('reads pages and child sitemaps', () => {
+    expect(
+      parseSitemap(
+        '<urlset><url><loc>https://a.test/x?a=1&amp;b=2</loc></url></urlset>'
+      )
+    ).toEqual({ pages: ['https://a.test/x?a=1&b=2'], sitemaps: [] });
+    expect(
+      parseSitemap(
+        '<sitemapindex><sitemap><loc>https://a.test/s1.xml</loc></sitemap></sitemapindex>'
+      )
+    ).toEqual({ pages: [], sitemaps: ['https://a.test/s1.xml'] });
+  });
+
+  it('picks same-host pages spread across the list, skipping the checked one', () => {
+    const urls = [
+      'https://a.test/',
+      'https://other.test/x',
+      ...Array.from({ length: 30 }, (_, i) => `https://a.test/p${i}`),
+    ];
+    const picked = pickPages(urls, 'a.test', new URL('https://a.test/'), 10);
+    expect(picked).toHaveLength(10);
+    expect(picked).not.toContain('https://a.test/');
+    expect(picked.some((u) => u.includes('other.test'))).toBe(false);
+    expect(picked).toContain('https://a.test/p27');
+  });
+
+  it('collects unique http links, internal first, and skips mail and anchors', () => {
+    const links = collectLinks(
+      '<a href="/a">A</a><a href="/a#x">A again</a><a href="mailto:x@y.z">m</a><a href="#top">t</a><a href="https://ext.test/">e</a>',
+      'https://a.test/'
+    );
+    expect(links).toEqual([
+      { url: 'https://a.test/a', internal: true },
+      { url: 'https://ext.test/', internal: false },
+    ]);
   });
 });
 

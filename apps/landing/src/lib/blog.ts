@@ -30,9 +30,13 @@ export type PostTag = 'Announcement' | 'Engineering' | 'Privacy' | 'Guides';
 export interface PostMeta {
   slug: string;
   title: string;
+  /** A short title for the cover image, readable at thumbnail size. */
+  coverTitle?: string;
   description: string;
   /** ISO date, YYYY-MM-DD. */
   date: string;
+  /** ISO date of the last real content change, if after `date`. */
+  updated?: string;
   author: string;
   tags: PostTag[];
   /** Short questions and answers, shown under the post and as FAQ structured data. */
@@ -73,6 +77,16 @@ export const POSTS: Post[] = MODULES.map((m) => ({
   meta: m.meta,
   Body: m.default,
 })).sort((a, b) => b.meta.date.localeCompare(a.meta.date));
+
+/** The post's cover, rendered by scripts/build-covers.ts. */
+export const COVER_SIZE = { width: 1200, height: 630 } as const;
+export function postCover(slug: string) {
+  return {
+    jpg: `/blog/covers/${slug}.jpg`,
+    webp: `/blog/covers/${slug}.webp`,
+    ...COVER_SIZE,
+  };
+}
 
 export function getPost(slug: string): Post | undefined {
   return POSTS.find((post) => post.meta.slug === slug);

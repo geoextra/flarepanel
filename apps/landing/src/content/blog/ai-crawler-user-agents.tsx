@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'ai-crawler-user-agents',
+  coverTitle: 'AI crawler user agents',
   title:
     'AI crawler user agents: GPTBot, ClaudeBot, PerplexityBot and the rest, by purpose',
   description:

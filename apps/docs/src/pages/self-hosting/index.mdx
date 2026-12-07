@@ -3,7 +3,7 @@
 showAskAi: false
 showFeedback: false
 title: Self-hosting
-description: Run FlarePanel on your own Cloudflare account or on your own server.
+description: 'Run FlarePanel on your own Cloudflare account or on your own server: how to choose, how it differs from hosted, and what you need.'
 ---
 
 # Self-hosting
@@ -12,7 +12,7 @@ FlarePanel is one codebase: the hosted service and a self-hosted install run the
 
 ## Choose how to self-host
 
-| | Cloudflare | Your own server |
+| Topic | Cloudflare | Your own server |
 |---|---|---|
 | Runs on | Workers, Durable Objects, D1, R2, Queues in **your** Cloudflare account | Docker on one Linux machine: ClickHouse, Redis, Redpanda, the API and the dashboard |
 | You operate | Nothing: no servers or databases | The machine, its disk and its backups |
@@ -24,7 +24,7 @@ Pick Cloudflare when you want nothing to maintain and traffic that can grow with
 
 A few things differ between the two:
 
-| | Cloudflare | Your own server |
+| Topic | Cloudflare | Your own server |
 |---|---|---|
 | Connect Cloudflare (no-code crawler import) | Yes | No: report crawlers from your server or edge |
 | Raw event archive | R2 | ClickHouse keeps everything |
@@ -41,7 +41,7 @@ The rest of this page describes the Cloudflare install.
 
 Like OpenPanel, one switch decides which one an install is: `SELF_HOSTED`, set on both Workers ([Deploy](/self-hosting/deploy#point-it-at-your-domains)).
 
-| | Self-hosted (`SELF_HOSTED` set) | Hosted flarepanel.dev |
+| Topic | Self-hosted (`SELF_HOSTED` set) | Hosted flarepanel.dev |
 |---|---|---|
 | Price | Free; you pay Cloudflare for what you use | Plans by monthly events, 30-day free trial |
 | Features | Everything | Everything, in every plan |

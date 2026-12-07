@@ -2,11 +2,17 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://flarepanel.dev/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/pricing</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://flarepanel.dev/tools</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://flarepanel.dev/tools/seo-checker</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://flarepanel.dev/features</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/seo-checker</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://flarepanel.dev/tools/url-checker</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/tools/ai-crawler-checker</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/tools/ip-lookup</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/llms-txt-generator</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/robots-txt-generator</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/og-preview</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/utm-builder</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/seo-badge</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://flarepanel.dev/compare</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/compare/posthog</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/compare/plausible</loc><lastmod>2026-12-06</lastmod></url>
@@ -16,9 +22,11 @@
   <url><loc>https://flarepanel.dev/compare/openpanel</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/compare/counterscale</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/compare/cloudflare-web-analytics</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://flarepanel.dev/compare/flareboard</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/compare/dataflare</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://flarepanel.dev/blog/seo-ai-readiness-checklist</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/blog/ai-crawler-user-agents</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://flarepanel.dev/blog/self-hosted-analytics-cloudflare-workers</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://flarepanel.dev/blog/self-hosted-analytics-cloudflare-workers</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://flarepanel.dev/blog/cloudflare-web-analytics-alternatives</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/blog/cloudflare-startup-credits-analytics</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/blog/analytics-without-clickhouse</loc><lastmod>2026-12-06</lastmod></url>

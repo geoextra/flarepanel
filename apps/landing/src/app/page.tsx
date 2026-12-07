@@ -15,9 +15,12 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = pageMetadata({
   title: 'FlarePanel: open-source analytics that runs on Cloudflare',
   description:
-    'Open-source web and product analytics that runs entirely on Cloudflare: realtime dashboards, session replay, funnels and an AI analyst. No servers to run.',
+    'Open-source analytics on Cloudflare that also sees AI crawlers and AI answers: realtime dashboards, funnels, session replay and an MCP server. No servers.',
   path: '/',
-  alternateTypes: { 'application/rss+xml': '/blog/rss.xml' },
+  alternateTypes: {
+    'text/markdown': '/index.md',
+    'application/rss+xml': '/blog/rss.xml',
+  },
 });
 
 // What the product is, for search engines and AI answers. The

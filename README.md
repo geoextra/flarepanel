@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://flarepanel.dev">Website</a> ·
   <a href="https://docs.flarepanel.dev">Docs</a> ·
-  <a href="https://dashboard.flarepanel.dev/onboarding">Start free trial</a> ·
+  <a href="https://dashboard.flarepanel.dev/onboarding">Start free</a> ·
   <a href="https://flarepanel.dev/blog">Blog</a> ·
   <a href="https://status.flarepanel.dev">Status</a> ·
   <a href="https://x.com/FlarePanel">X</a>
@@ -41,7 +41,8 @@ platform:
 | Accounts, projects and settings | D1 |
 | Background work (exports, insights, notifications) | Queues and Cron Triggers |
 
-> The hosted service is open: every account starts with a 30-day free trial.
+> The hosted service is open: a Free plan with 3,000 events a month, paid plans
+> from $1 a month ([pricing](https://flarepanel.dev/pricing)).
 > For what each part does today, see
 > [what works today](https://docs.flarepanel.dev/getting-started/status).
 
@@ -49,8 +50,9 @@ platform:
 
 - **Hosted:** create an account at
   [dashboard.flarepanel.dev](https://dashboard.flarepanel.dev/onboarding), add a
-  project and paste the snippet. It starts with a 30-day free trial, no card
-  needed.
+  project and paste the snippet. Free for 3,000 events a month with every
+  feature, no card needed; paid plans start at $1 a month. New accounts also
+  get a 30-day trial of up to 100,000 events.
 - **Self-hosted on Cloudflare:** deploy the same code to your own Cloudflare
   account (Workers Paid plan) in two clicks, the API first, then the dashboard:
 

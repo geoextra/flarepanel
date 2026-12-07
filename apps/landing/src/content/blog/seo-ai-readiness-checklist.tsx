@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'seo-ai-readiness-checklist',
+  coverTitle: 'The SEO and AI readiness checklist',
   title:
     'The SEO and AI readiness checklist: 40 checks, and a free tool that runs them',
   description:
@@ -21,7 +22,7 @@ export const meta: PostMeta = {
     },
     {
       q: 'How do I check my page for free?',
-      a: 'Enter the address at flarepanel.dev/tools/seo-checker. It runs about 40 checks in a few seconds, scores the page out of 100 and gives the fix for each problem. There is no sign-up and the address is not stored.',
+      a: 'Enter the address at flarepanel.dev/tools/seo-checker. It runs about 50 checks, tests the page’s links, samples 10 more pages from the sitemap and runs a Google Lighthouse test in a real browser. It scores the page out of 100 and gives the fix for each problem. There is no sign-up and we do not store the address.',
     },
   ],
 };
@@ -211,11 +212,19 @@ if (url.protocol === 'http:') {
       <p>
         Each graded check counts 1 when it passes, 0.5 for a warning and 0 when
         it fails; the score is the average out of 100, overall and per group.
-        Notes are shown but not scored. The checker looks at one page plus the
-        site-wide files (robots.txt, llms.txt, the sitemap and the HTTP
-        redirect), so check your home page first and then the pages you most
-        want found. For a full crawl of every page, SEOmator and similar tools
-        go much further; this is the five-second version.
+        Notes are shown but not scored. Besides the page itself, the checker
+        tests up to 25 of its links, samples 10 more pages from your sitemap,
+        and reads the site-wide files (robots.txt, llms.txt, the sitemap and the
+        HTTP redirect). For a full crawl of every page, SEOmator and similar
+        tools go much further.
+      </p>
+      <p>
+        Next to the score, Google Lighthouse loads the page in a real Chrome
+        through the PageSpeed Insights API: performance, accessibility, best
+        practices and SEO after JavaScript has run, and Core Web Vitals from
+        real Chrome users when the page has enough traffic. Comparing the two
+        shows whether your content depends on scripts that most AI crawlers
+        never run.
       </p>
 
       <h2>After the fixes: measure</h2>

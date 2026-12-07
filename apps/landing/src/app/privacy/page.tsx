@@ -157,6 +157,15 @@ export default function PrivacyPage() {
         show an individual visitor.
       </p>
       <p>
+        Some blog posts include one of our YouTube videos. Nothing is loaded
+        from YouTube until you press play. Then the player loads from
+        youtube-nocookie.com, and{' '}
+        <a href="https://policies.google.com/privacy" rel="noopener">
+          Google's privacy policy
+        </a>{' '}
+        applies to what YouTube does while it plays.
+      </p>
+      <p>
         The dashboard sets a session cookie that keeps you signed in, one that
         remembers which sign-in method you used last, and a few that remember
         your display choices (theme, chart type, date range, and whether you

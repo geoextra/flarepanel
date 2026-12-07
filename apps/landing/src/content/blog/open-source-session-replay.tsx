@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'open-source-session-replay',
+  coverTitle: 'Open-source session replay',
   title: 'Open-source session replay, without cookies or servers to run',
   description:
     'How session replay works, what it should never record, and how FlarePanel records sessions with rrweb, masks text and inputs by default and stores replays in Cloudflare R2.',

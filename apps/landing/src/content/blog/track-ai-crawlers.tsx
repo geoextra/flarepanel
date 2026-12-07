@@ -3,11 +3,13 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'track-ai-crawlers',
+  coverTitle: 'See which AI crawlers read your site',
   title:
     'GPTBot, ClaudeBot and friends: how to see which AI crawlers read your site',
   description:
     'AI crawlers never run JavaScript, so normal analytics cannot see them. Here is how FlarePanel records GPTBot, ClaudeBot, PerplexityBot and hundreds more from your server, your Cloudflare Worker or straight from your Cloudflare zone.',
   date: '2026-11-28',
+  updated: '2026-12-07',
   author: 'FlarePanel team',
   tags: ['Guides', 'Engineering'],
   faq: [

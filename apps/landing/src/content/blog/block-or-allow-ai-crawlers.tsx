@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'block-or-allow-ai-crawlers',
+  coverTitle: 'Block AI training, stay in AI answers',
   title:
     'Block AI training, stay in AI answers: a robots.txt guide for GPTBot, ClaudeBot and friends',
   description:

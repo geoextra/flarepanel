@@ -64,14 +64,24 @@ export const MONITORS: Monitor[] = [
     expect: [200],
   },
   {
-    // Without a token the MCP server must refuse (401): it is up and guarded.
+    // The MCP server answers a ping without a token (only tool calls need
+    // one), so a JSON-RPC result proves the server itself is running, not
+    // just the route in front of it.
     id: 'mcp',
     name: 'MCP server',
     description: 'AI assistants connected over MCP',
     url: 'https://api.flarepanel.dev/mcp',
     method: 'POST',
     body: '{"jsonrpc":"2.0","id":1,"method":"ping"}',
-    expect: [401],
+    expect: [200],
+    bodyOk: (text) => {
+      try {
+        const reply = JSON.parse(text) as { id?: unknown; result?: unknown };
+        return reply.id === 1 && typeof reply.result === 'object';
+      } catch {
+        return false;
+      }
+    },
   },
   {
     id: 'website',

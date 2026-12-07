@@ -77,6 +77,22 @@ describe('runCheck', () => {
     expect(calls).toBe(1);
   });
 
+  it('counts the MCP server up only on a real JSON-RPC answer to its ping', async () => {
+    const mcp = MONITORS.find((m) => m.id === 'mcp') as Monitor;
+    const up = await runCheck(
+      mcp,
+      answer(200, '{"result":{},"jsonrpc":"2.0","id":1}')
+    );
+    expect(up.state).toBe('up');
+    const refused = await runCheck(
+      mcp,
+      answer(401, '{"error":"Missing authentication token"}')
+    );
+    expect(refused.state).toBe('down');
+    const wrong = await runCheck(mcp, answer(200, '<html></html>'));
+    expect(wrong.state).toBe('down');
+  });
+
   it('never sends a body that could be stored as data', () => {
     for (const m of MONITORS) {
       expect(m.url.startsWith('https://')).toBe(true);

@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'cloudflare-web-analytics-alternatives',
+  coverTitle: 'Cloudflare Web Analytics alternatives',
   title:
     'Cloudflare Web Analytics alternatives with events, funnels and replay',
   description:

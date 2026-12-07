@@ -8,7 +8,7 @@ const GITHUB = 'https://github.com/flarepanel-dev/flarepanel';
  */
 const ANALYTICS_CLIENT_ID = 'd53bd258-b2ff-4118-89e8-4570e1c273ac';
 const ANALYTICS_SNIPPET = `window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:"call"===r||"apply"===r||"bind"===r?t[r]:function(){n.push([r].concat([].slice.call(arguments)))}},has:function(t,r){return"q"===r}})}();
-if(!window.__fpInit){window.__fpInit=1;window.op('init',{clientId:'${ANALYTICS_CLIENT_ID}',trackScreenViews:true,trackOutgoingLinks:true,trackAttributes:true});var s=document.createElement('script');s.src='https://flarepanel.dev/op1.js';s.async=true;document.head.appendChild(s);}`;
+if(!window.__fpInit){window.__fpInit=1;window.op('init',{clientId:'${ANALYTICS_CLIENT_ID}',trackScreenViews:true,trackOutgoingLinks:true,trackAttributes:true,trackWebVitals:true});var s=document.createElement('script');s.src='https://flarepanel.dev/op1.js';s.async=true;document.head.appendChild(s);}`;
 
 export default defineConfig({
   title: 'FlarePanel',
@@ -94,6 +94,7 @@ export default defineConfig({
         { text: 'Events and properties', link: '/tracking/events' },
         { text: 'Identify users', link: '/tracking/identify' },
         { text: 'Revenue', link: '/tracking/revenue' },
+        { text: 'Web Vitals', link: '/tracking/web-vitals' },
         { text: 'AI crawlers and bots', link: '/tracking/ai-crawlers' },
         { text: 'AI answers', link: '/tracking/ai-answers' },
         { text: 'SDK options', link: '/tracking/options' },

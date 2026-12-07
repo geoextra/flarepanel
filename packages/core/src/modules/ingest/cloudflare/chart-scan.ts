@@ -69,6 +69,7 @@ export function readsLookup(name: string): boolean {
 const MAX_GROUPS = 20_000;
 const PERCENTILES: Record<string, number> = {
   property_p50: 0.5,
+  property_p75: 0.75,
   property_p95: 0.95,
   property_p99: 0.99,
 };

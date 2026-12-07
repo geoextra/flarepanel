@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'analytics-without-clickhouse',
+  coverTitle: 'Analytics without ClickHouse',
   title:
     'Product analytics without ClickHouse: one Durable Object per project, and what it costs',
   description:

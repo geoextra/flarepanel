@@ -38,6 +38,24 @@ export function canonicalRedirect(request: Request): Response | null {
   });
 }
 
+/** Pages with a Markdown copy, for clients that ask for text/markdown. */
+const MARKDOWN: Record<string, string> = {
+  '/': '/index.md',
+  '/features': '/features.md',
+  '/pricing': '/pricing.md',
+  '/compare': '/compare.md',
+};
+
+/** The Markdown copy's path when the client prefers Markdown to HTML. */
+export function markdownPath(request: Request): string | null {
+  const accept = request.headers.get('Accept') ?? '';
+  if (!accept.includes('text/markdown') || request.method !== 'GET') {
+    return null;
+  }
+  const path = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
+  return MARKDOWN[path] ?? null;
+}
+
 export default {
   async fetch(
     request: Request,
@@ -48,8 +66,22 @@ export default {
     if (redirect) {
       return redirect;
     }
-    const response = await env.ASSETS.fetch(request);
+    const markdown = markdownPath(request);
+    const response = markdown
+      ? withVary(
+          await env.ASSETS.fetch(
+            new Request(new URL(markdown, request.url), request)
+          )
+        )
+      : await env.ASSETS.fetch(request);
     reportCrawl(request, response, env, ctx);
     return response;
   },
 };
+
+function withVary(response: Response): Response {
+  const copy = new Response(response.body, response);
+  copy.headers.set('Content-Type', 'text/markdown; charset=utf-8');
+  copy.headers.set('Vary', 'Accept');
+  return copy;
+}

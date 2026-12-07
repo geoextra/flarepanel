@@ -48,6 +48,7 @@ const UTM_FIELDS = new Set([
 const PROPERTY_PREFIX = 'properties.';
 const PERCENTILES: Record<string, number> = {
   property_p50: 0.5,
+  property_p75: 0.75,
   property_p95: 0.95,
   property_p99: 0.99,
 };

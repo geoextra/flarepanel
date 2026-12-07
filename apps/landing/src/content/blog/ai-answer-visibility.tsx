@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'ai-answer-visibility',
+  coverTitle: 'Are you in ChatGPT’s answer?',
   title: 'Are you in ChatGPT’s answer? Measuring AI answer visibility',
   description:
     'People now ask ChatGPT and Claude which tool to use. FlarePanel’s AI answers check asks your customers’ questions every day and records whether you are named, where you rank and whether your site is cited.',

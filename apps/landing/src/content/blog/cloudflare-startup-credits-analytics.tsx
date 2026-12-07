@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'cloudflare-startup-credits-analytics',
+  coverTitle: 'Analytics on startup credits',
   title: 'Run your product analytics on Cloudflare for Startups credits',
   description:
     'Self-hosted FlarePanel runs on Workers, Durable Objects, D1, Queues and R2, the usage-based products that Cloudflare for Startups credits cover. What the credits offset, the tiers, how to apply and the caveats.',

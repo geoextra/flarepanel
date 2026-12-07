@@ -12,7 +12,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = pageMetadata({
   title: 'Free SEO, AI crawler and website tools: FlarePanel',
   description:
-    'Free website tools: an SEO and AI readiness checker, an AI crawler robots.txt checker, a URL and security header checker, and an IP lookup. No sign-up.',
+    'Free website tools: SEO and AI readiness checker, llms.txt and AI robots.txt generators, Open Graph preview, UTM builder and more. No sign-up.',
   path: '/tools',
 });
 
@@ -65,15 +65,25 @@ export default function ToolsPage() {
             <p>
               The AI crawler checker reads a site’s robots.txt and applies the
               crawlers’ own matching rules, so you can see whether GPTBot,
-              ClaudeBot, PerplexityBot or Google-Extended may visit. The URL
-              checker shows status codes, redirects, response time, social
-              previews and security headers, and the IP lookup tells you where
-              an address is.
+              ClaudeBot, PerplexityBot or Google-Extended may visit. The AI
+              robots.txt generator writes that file for you, with training and
+              AI search as separate choices, and the llms.txt generator turns
+              your sitemap into a short guide for AI assistants.
+            </p>
+            <p>
+              The Open Graph preview shows how a link looks when it is shared,
+              the UTM builder makes campaign links your analytics can tell
+              apart, and the SEO score badge puts your checker score in a README
+              or footer. The URL checker shows status codes, redirects, response
+              time and security headers, and the IP lookup tells you where an
+              address is.
             </p>
             <p>
               The tools run on the same Cloudflare Workers as FlarePanel’s
               analytics. They fetch only public addresses, are limited to a few
-              checks a minute per visitor, and do not store what you enter.
+              checks a minute per visitor, and do not store what you enter. The
+              robots.txt generator and the UTM builder run entirely in your
+              browser.
             </p>
           </section>
         </Container>

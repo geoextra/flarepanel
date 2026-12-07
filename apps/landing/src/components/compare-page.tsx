@@ -2,7 +2,7 @@
 // it was read from and the date (lib/compare.ts); a fact we could not confirm
 // is shown as "Not confirmed" rather than guessed.
 
-import { ArrowRight, Check, Minus } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Minus } from 'lucide-react';
 import Link from 'next/link';
 import { Footer } from '@/components/footer';
 import { JsonLd } from '@/components/json-ld';
@@ -70,6 +70,11 @@ export function ComparePage({ comparison }: { comparison: Comparison }) {
         .filter((source): source is string => Boolean(source))
     ),
   ];
+  // One line per table row that has a source, labelled by that row.
+  const sourced = COMPARE_ROWS.flatMap((row) => {
+    const source = comparison.facts[row.key]?.source;
+    return source ? [{ label: row.label, source }] : [];
+  });
   const others = COMPARISONS.filter((c) => c.slug !== comparison.slug);
   return (
     <div>
@@ -175,28 +180,47 @@ export function ComparePage({ comparison }: { comparison: Comparison }) {
             </a>
           </div>
 
-          <section className="mt-14 text-[13.5px] text-faint leading-[1.6]">
-            <h2 className="font-medium text-[14px] text-muted">Sources</h2>
-            <p className="mt-2">
-              {comparison.name} facts are from its official pages, checked on{' '}
-              {comparison.checked}. Prices and plans change; follow the links
-              for the current terms.
-            </p>
-            <ul className="mt-2 grid gap-1">
-              {sources.map((source) => (
-                <li key={source}>
-                  <a
-                    className="break-all underline decoration-rule-strong underline-offset-2 hover:text-muted"
-                    href={source}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {sourceLabel(source)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {sourced.length ? (
+            <details className="group/sources mt-10 border-rule border-y text-[14px]">
+              <summary className="flex cursor-pointer list-none items-center gap-3 py-4 text-muted transition-colors hover:text-paper [&::-webkit-details-marker]:hidden">
+                <ChevronRight
+                  aria-hidden
+                  className="size-4 text-faint transition-transform duration-200 group-open/sources:rotate-90"
+                />
+                <span className="font-medium text-soft">Sources</span>
+                <span className="text-faint">
+                  {sources.length} official{' '}
+                  {sources.length === 1 ? 'page' : 'pages'} · checked{' '}
+                  {comparison.checked}
+                </span>
+              </summary>
+              <div className="pb-5 pl-7">
+                <p className="max-w-[72ch] text-[13.5px] text-faint leading-[1.6]">
+                  Each {comparison.name} fact in the table comes from its own
+                  pages. Prices and plans change; follow a link for the current
+                  terms.
+                </p>
+                <dl className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-[180px_minmax(0,1fr)]">
+                  {sourced.map(({ label, source }) => (
+                    <div className="contents" key={label}>
+                      <dt className="text-[13.5px] text-faint">{label}</dt>
+                      <dd className="min-w-0 max-sm:mb-2">
+                        <a
+                          className="block truncate text-[13.5px] text-muted transition-colors hover:text-ember"
+                          href={source}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                          title={source}
+                        >
+                          {sourceLabel(source)}
+                        </a>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </details>
+          ) : null}
 
           {comparison.faq?.length ? (
             <section className="mt-14 border-rule border-t pt-10">

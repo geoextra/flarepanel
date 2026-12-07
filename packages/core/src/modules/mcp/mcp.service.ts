@@ -1,5 +1,7 @@
 // Every POST authenticates from scratch and gets its own ephemeral McpServer,
 // so there is no session to store or close and no cross-instance stickiness.
+// Without a token, only the handshake and the tool list are answered (see
+// PUBLIC_METHODS); every tool call needs a token.
 // GET/SSE and DELETE are not supported. Tool handlers close over `deps` because
 // the `@modelcontextprotocol/sdk` handler signature has no context parameter.
 
@@ -41,6 +43,37 @@ export interface McpHttpResult {
 
 const INVALID_REQUEST_STATUS = 400;
 
+/**
+ * Methods a client may call without a token. They are the handshake and the
+ * tool catalogue, which hold no customer data, so MCP directories, registries
+ * and clients can check the server before a user pastes a token. Everything
+ * else, `tools/call` above all, still needs one.
+ */
+const PUBLIC_METHODS = new Set(['initialize', 'ping', 'tools/list']);
+
+/**
+ * The caller a token-less discovery request runs as. It is shaped like an
+ * organization-wide (root) client so `tools/list` shows every tool with its
+ * full input schema. No tool handler runs for it: only PUBLIC_METHODS reach
+ * the server, and none of them calls a tool.
+ */
+const DISCOVERY_CONTEXT: McpAuthContext = {
+  clientType: 'root',
+  organizationId: '',
+  projectId: null,
+};
+
+/** A token-less request that may run as DISCOVERY_CONTEXT. */
+function isPublicDiscovery(body: unknown): boolean {
+  if (!isRecord(body)) {
+    return false;
+  }
+  if (isJSONRPCNotification(body)) {
+    return body.method.startsWith('notifications/');
+  }
+  return isJSONRPCRequest(body) && PUBLIC_METHODS.has(body.method);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -71,7 +104,13 @@ export async function handleStatelessMcpRequest(
 ): Promise<McpHttpResult> {
   let context: McpAuthContext;
   try {
-    context = await authenticateToken(deps, services, token);
+    // No token at all: answer the handshake and the tool list, refuse the
+    // rest. A token that is present but wrong is still refused outright, so a
+    // client with a bad token learns it on its first request.
+    context =
+      token === undefined && isPublicDiscovery(body)
+        ? DISCOVERY_CONTEXT
+        : await authenticateToken(deps, services, token);
   } catch (err) {
     if (err instanceof McpAuthError) {
       deps.logger.warn({ reason: err.message }, 'MCP auth failed');

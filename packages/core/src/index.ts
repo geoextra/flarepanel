@@ -378,6 +378,8 @@ export { toSubscriptionDiscount } from './modules/subscription/subscription.serv
 export type { AiCrawlerCheckResult } from './modules/tools/src/ai-crawler-access';
 export { runAiCrawlerCheck } from './modules/tools/src/ai-crawler-access';
 export { runIpLookup } from './modules/tools/src/ip-lookup';
+export type { PageSpeedResult } from './modules/tools/src/pagespeed';
+export { runPageSpeed } from './modules/tools/src/pagespeed';
 export type { SeoAuditResult } from './modules/tools/src/seo-audit';
 export { auditPage, runSeoAudit } from './modules/tools/src/seo-audit';
 export type { SiteCheckResult } from './modules/tools/src/site-checker';

@@ -23,6 +23,16 @@ import {
   rulesFor,
 } from './ai-crawler-access';
 import { checkRateLimit } from './rate-limit';
+import {
+  type CrawledPage,
+  checkLinks,
+  collectLinks,
+  crawlPages,
+  fetchSitemapPages,
+  type LinkResult,
+  MAX_SITE_PAGES,
+  pickPages,
+} from './seo-crawl';
 
 const PAGE_TIMEOUT_MS = 10_000;
 const SIDE_TIMEOUT_MS = 5000;
@@ -30,7 +40,7 @@ const MAX_HTML_BYTES = 3_000_000;
 const MAX_TEXT_BYTES = 512 * 1024;
 const WINDOW_MS = 60 * 1000;
 const MAX_PER_WINDOW = 6;
-const USER_AGENT =
+export const USER_AGENT =
   'Mozilla/5.0 (compatible; FlarePanel-SEOChecker/1.0; +https://flarepanel.dev/tools/seo-checker)';
 
 export type SeoCategory =
@@ -41,7 +51,8 @@ export type SeoCategory =
   | 'schema'
   | 'speed'
   | 'security'
-  | 'content';
+  | 'content'
+  | 'site';
 
 export const SEO_CATEGORIES: { id: SeoCategory; label: string }[] = [
   { id: 'search', label: 'Search basics' },
@@ -52,6 +63,7 @@ export const SEO_CATEGORIES: { id: SeoCategory; label: string }[] = [
   { id: 'speed', label: 'Speed and page weight' },
   { id: 'security', label: 'Security' },
   { id: 'content', label: 'Content and accessibility' },
+  { id: 'site', label: 'Other pages on the site' },
 ];
 
 /** `info` is shown but not scored. */
@@ -89,6 +101,10 @@ export interface SeoAuditInput {
    * null when plain HTTP is not served at all (which is fine).
    */
   httpHome: { status: number; location: string | null } | null;
+  /** Pages sampled from the sitemap; undefined when not crawled. */
+  sitePages?: CrawledPage[];
+  /** Links on the page that were tested; undefined when not tested. */
+  links?: LinkResult[];
 }
 
 export interface SeoAuditResult {
@@ -105,6 +121,11 @@ export interface SeoAuditResult {
     redirects: number;
     words: number;
   };
+  /** The pages sampled from the sitemap, for the report table. */
+  sitePages: CrawledPage[];
+  /** Links that did not answer or answered 4xx/5xx. */
+  brokenLinks: LinkResult[];
+  linksTested: number;
   checkedAt: string;
 }
 
@@ -152,7 +173,7 @@ function check(
     : { id, category, label, status, message, fix };
 }
 
-function absolute(href: string | undefined, base: string): URL | null {
+export function absolute(href: string | undefined, base: string): URL | null {
   if (!href) {
     return null;
   }
@@ -1121,6 +1142,360 @@ function content($: cheerio.CheerioAPI, wordCount: number): SeoCheck[] {
   return out;
 }
 
+function hreflang($: cheerio.CheerioAPI): SeoCheck[] {
+  const alternates = $('link[rel="alternate" i][hreflang]')
+    .map((_, el) => ($(el).attr('hreflang') ?? '').trim())
+    .get();
+  if (!alternates.length) {
+    return [];
+  }
+  const invalid = alternates.filter(
+    (code) =>
+      code.toLowerCase() !== 'x-default' &&
+      !/^[a-z]{2,3}(-[a-z]{4})?(-([a-z]{2}|\d{3}))?$/i.test(code)
+  );
+  if (invalid.length) {
+    return [
+      check(
+        'search',
+        'hreflang',
+        'Language versions (hreflang)',
+        'fail',
+        `Invalid hreflang codes: ${invalid.slice(0, 5).join(', ')}.`,
+        'Use ISO language codes with an optional region, such as en, en-GB or pt-BR. Search engines ignore invalid codes.'
+      ),
+    ];
+  }
+  if (!alternates.some((c) => c.toLowerCase() === 'x-default')) {
+    return [
+      check(
+        'search',
+        'hreflang',
+        'Language versions (hreflang)',
+        'warn',
+        `${alternates.length} language versions, but no x-default.`,
+        'Add <link rel="alternate" hreflang="x-default" href="…"> for visitors whose language you do not list.'
+      ),
+    ];
+  }
+  return [
+    check(
+      'search',
+      'hreflang',
+      'Language versions (hreflang)',
+      'pass',
+      `${alternates.length} language versions, including x-default.`
+    ),
+  ];
+}
+
+function imageFormats($: cheerio.CheerioAPI, base: string): SeoCheck[] {
+  const legacy = $('img[src]').filter((_, el) => {
+    const img = $(el);
+    // A <picture> with modern sources or a srcset may serve WebP/AVIF.
+    if (
+      img.closest('picture').find('source[type*="webp"], source[type*="avif"]')
+        .length
+    ) {
+      return false;
+    }
+    const src = absolute(img.attr('src'), base);
+    return Boolean(src && /\.(jpe?g|png|gif|bmp)$/i.test(src.pathname));
+  }).length;
+  const total = $('img[src]').length;
+  if (!total) {
+    return [];
+  }
+  return [
+    legacy
+      ? check(
+          'speed',
+          'image-format',
+          'Modern image formats',
+          'warn',
+          `${legacy} of ${total} images are JPEG, PNG or GIF.`,
+          'Serve WebP or AVIF; they are usually 25 to 50% smaller at the same quality. On Cloudflare, Polish or Image Resizing can convert them for you.'
+        )
+      : check(
+          'speed',
+          'image-format',
+          'Modern image formats',
+          'pass',
+          'No JPEG, PNG or GIF images found in plain <img> tags.'
+        ),
+  ];
+}
+
+/** @types of the JSON-LD blocks themselves (and their @graph), not of nested items. */
+function topLevelTypes(blocks: string[]): string[] {
+  const types: string[] = [];
+  for (const block of blocks) {
+    try {
+      const data = JSON.parse(block) as unknown;
+      const nodes = Array.isArray(data) ? data : [data];
+      for (const node of nodes) {
+        const record = node as Record<string, unknown>;
+        const items = Array.isArray(record?.['@graph'])
+          ? (record['@graph'] as Record<string, unknown>[])
+          : [record];
+        for (const item of items) {
+          const t = item?.['@type'];
+          types.push(
+            ...(Array.isArray(t) ? t : [t]).filter(
+              (x): x is string => typeof x === 'string'
+            )
+          );
+        }
+      }
+    } catch {
+      // invalid JSON-LD is reported elsewhere
+    }
+  }
+  return types;
+}
+
+function articleTrust($: cheerio.CheerioAPI): SeoCheck[] {
+  const ldBlocks = $('script[type="application/ld+json" i]')
+    .map((_, el) => $(el).text())
+    .get();
+  const ld = ldBlocks.join(' ');
+  const isArticle =
+    ($('meta[property="og:type"]').attr('content') ?? '').toLowerCase() ===
+      'article' ||
+    topLevelTypes(ldBlocks).some((t) =>
+      ['Article', 'BlogPosting', 'NewsArticle'].includes(t)
+    );
+  if (!isArticle) {
+    return [];
+  }
+  const hasAuthor =
+    /"author"\s*:/.test(ld) ||
+    $('meta[name="author" i], [rel="author"], [itemprop="author"]').length > 0;
+  const hasDate =
+    /"datePublished"\s*:/.test(ld) ||
+    $('meta[property="article:published_time"], time[datetime]').length > 0;
+  const missing = [
+    hasAuthor ? null : 'author',
+    hasDate ? null : 'publish date',
+  ].filter(Boolean);
+  return [
+    missing.length
+      ? check(
+          'content',
+          'article-trust',
+          'Author and date on articles',
+          'warn',
+          `This article has no ${missing.join(' or ')}.`,
+          'Show who wrote it and when, and add author and datePublished to the Article JSON-LD. Search engines and AI answers weigh who stands behind content.'
+        )
+      : check(
+          'content',
+          'article-trust',
+          'Author and date on articles',
+          'pass',
+          'Author and publish date are present.'
+        ),
+  ];
+}
+
+/**
+ * Other sites often refuse automated requests (401, 403, 429, and 999 on
+ * LinkedIn) while the page works fine in a browser: those are not counted as
+ * broken. On your own site the same answers are worth fixing.
+ */
+const BOT_REFUSALS = new Set([401, 403, 429, 999]);
+
+export function isRefusedLink(l: LinkResult): boolean {
+  return !l.internal && l.status !== null && BOT_REFUSALS.has(l.status);
+}
+
+export function isBrokenLink(l: LinkResult): boolean {
+  return (l.status === null || l.status >= 400) && !isRefusedLink(l);
+}
+
+function linkChecks(links: LinkResult[] | undefined): SeoCheck[] {
+  if (!links?.length) {
+    return [];
+  }
+  const broken = links.filter(isBrokenLink);
+  const refused = links.filter(isRefusedLink).length;
+  if (!broken.length) {
+    return [
+      check(
+        'content',
+        'broken-links',
+        'No broken links',
+        'pass',
+        refused
+          ? `${links.length} links tested; none broken. ${refused} on other sites refused automated checks (${refused === 1 ? 'a 401, 403 or 429' : '401, 403 or 429'}), which is normal and not counted.`
+          : `${links.length} links tested; all answered.`
+      ),
+    ];
+  }
+  const internal = broken.filter((l) => l.internal).length;
+  return [
+    check(
+      'content',
+      'broken-links',
+      'No broken links',
+      internal ? 'fail' : 'warn',
+      `${broken.length} of ${links.length} tested links are broken: ${broken
+        .slice(0, 3)
+        .map(
+          (l) =>
+            `${l.url.replace(/^https?:\/\//, '')} (${l.status ?? 'no answer'})`
+        )
+        .join(', ')}${broken.length > 3 ? ', …' : ''}.`,
+      'Fix or remove links that answer 404 or do not answer. Broken internal links waste crawl budget and stop link value from reaching your pages.'
+    ),
+  ];
+}
+
+function siteChecks(pages: CrawledPage[] | undefined): SeoCheck[] {
+  if (!pages) {
+    return [];
+  }
+  if (!pages.length) {
+    return [
+      check(
+        'site',
+        'site-sample',
+        'Pages sampled from the sitemap',
+        'info',
+        'No other pages could be read from the sitemap, so only this page was checked.'
+      ),
+    ];
+  }
+  const out: SeoCheck[] = [];
+  const list = (items: CrawledPage[]) =>
+    items
+      .slice(0, 3)
+      .map((p) => new URL(p.url).pathname)
+      .join(', ') + (items.length > 3 ? ', …' : '');
+
+  const failed = pages.filter((p) => p.status === null || p.status >= 400);
+  out.push(
+    failed.length
+      ? check(
+          'site',
+          'site-status',
+          'Sitemap pages answer',
+          'fail',
+          `${failed.length} of ${pages.length} sampled sitemap pages answer an error or nothing: ${list(failed)}.`,
+          'A sitemap should list only live pages that answer 200. Fix the pages or remove them from the sitemap.'
+        )
+      : check(
+          'site',
+          'site-status',
+          'Sitemap pages answer',
+          'pass',
+          `All ${pages.length} sampled pages answer.`
+        )
+  );
+
+  const ok = pages.filter((p) => p.status !== null && p.status < 400);
+  const noindexed = ok.filter((p) => p.noindex);
+  if (noindexed.length) {
+    out.push(
+      check(
+        'site',
+        'site-noindex',
+        'No noindex pages in the sitemap',
+        'warn',
+        `${noindexed.length} sampled sitemap pages are marked noindex: ${list(noindexed)}.`,
+        'List only pages you want indexed. A noindex page in the sitemap sends search engines mixed signals.'
+      )
+    );
+  }
+
+  const noTitle = ok.filter((p) => !p.title);
+  const noDesc = ok.filter((p) => !p.description);
+  const noH1 = ok.filter((p) => p.h1Count === 0);
+  const gaps = [
+    noTitle.length ? `${noTitle.length} without a title` : '',
+    noDesc.length ? `${noDesc.length} without a description` : '',
+    noH1.length ? `${noH1.length} without an H1` : '',
+  ].filter(Boolean);
+  out.push(
+    gaps.length
+      ? check(
+          'site',
+          'site-basics',
+          'Titles, descriptions and H1s on other pages',
+          noTitle.length ? 'fail' : 'warn',
+          `Of ${ok.length} sampled pages: ${gaps.join(', ')}.`,
+          'Give every page its own title, meta description and one H1.'
+        )
+      : check(
+          'site',
+          'site-basics',
+          'Titles, descriptions and H1s on other pages',
+          'pass',
+          `All ${ok.length} sampled pages have a title, a description and an H1.`
+        )
+  );
+
+  const dupes = (pick: (p: CrawledPage) => string | null) => {
+    const seen = new Map<string, number>();
+    for (const p of ok) {
+      const v = pick(p);
+      if (v) {
+        seen.set(v, (seen.get(v) ?? 0) + 1);
+      }
+    }
+    return [...seen.values()].filter((n) => n > 1).reduce((a, n) => a + n, 0);
+  };
+  const dupTitles = dupes((p) => p.title);
+  const dupDescs = dupes((p) => p.description);
+  out.push(
+    dupTitles || dupDescs
+      ? check(
+          'site',
+          'site-duplicates',
+          'Unique titles and descriptions',
+          'warn',
+          `${[
+            dupTitles ? `${dupTitles} pages share a title` : '',
+            dupDescs ? `${dupDescs} pages share a description` : '',
+          ]
+            .filter(Boolean)
+            .join('; ')} (in the sample).`,
+          'Write a title and description for each page. Duplicates make pages compete with each other and look like copies.'
+        )
+      : check(
+          'site',
+          'site-duplicates',
+          'Unique titles and descriptions',
+          'pass',
+          'No duplicate titles or descriptions in the sample.'
+        )
+  );
+
+  const elsewhere = ok.filter((p) => {
+    if (!p.canonical) {
+      return false;
+    }
+    try {
+      return !samePage(new URL(p.canonical), new URL(p.url));
+    } catch {
+      return false;
+    }
+  });
+  if (elsewhere.length) {
+    out.push(
+      check(
+        'site',
+        'site-canonical',
+        'Sitemap pages are canonical',
+        'warn',
+        `${elsewhere.length} sampled sitemap pages point their canonical at another URL: ${list(elsewhere)}.`,
+        'List the canonical URL of each page in the sitemap, not its duplicates.'
+      )
+    );
+  }
+  return out;
+}
+
 const WEIGHT: Record<Exclude<SeoStatus, 'info'>, number> = {
   pass: 1,
   warn: 0.5,
@@ -1166,6 +1541,11 @@ export function auditPage(
     ...speed($, input, htmlBytes),
     ...security($, input, final),
     ...content($, wordCount),
+    ...hreflang($),
+    ...imageFormats($, input.finalUrl),
+    ...articleTrust($),
+    ...linkChecks(input.links),
+    ...siteChecks(input.sitePages),
   ];
 
   return {
@@ -1185,6 +1565,9 @@ export function auditPage(
       redirects: Math.max(0, input.chain.length - 1),
       words: wordCount,
     },
+    sitePages: input.sitePages ?? [],
+    brokenLinks: (input.links ?? []).filter(isBrokenLink),
+    linksTested: input.links?.length ?? 0,
   };
 }
 
@@ -1218,7 +1601,7 @@ export function normalizePageUrl(input: string): URL | null {
   }
 }
 
-async function fetchText(
+export async function fetchText(
   url: URL,
   accept: string
 ): Promise<{ status: number; text: string } | null> {
@@ -1296,6 +1679,17 @@ export async function runSeoAudit(
     };
   }
 
+  return auditUrl(url, logger);
+}
+
+/**
+ * The audit itself, without the per-visitor limit: for callers that apply
+ * their own limits and caching (the SEO badge).
+ */
+export async function auditUrl(
+  url: URL,
+  logger?: Pick<Logger, 'error'>
+): Promise<SeoAuditOutcome> {
   try {
     await assertPublicUrl(url);
   } catch (error) {
@@ -1361,20 +1755,32 @@ export async function runSeoAudit(
       : undefined;
   const sitemapUrl =
     absolute(declared, origin) ?? new URL('/sitemap.xml', origin);
-  const sitemapFound = await urlAnswers(sitemapUrl);
+  const html = page.body.toString('utf8');
+  const [sitemapPages, links] = await Promise.all([
+    fetchSitemapPages(sitemapUrl, USER_AGENT),
+    checkLinks(collectLinks(html, page.finalUrl), USER_AGENT),
+  ]);
+  const sitemapFound =
+    sitemapPages.length > 0 || (await urlAnswers(sitemapUrl));
+  const sitePages = await crawlPages(
+    pickPages(sitemapPages, final.hostname, final, MAX_SITE_PAGES),
+    USER_AGENT
+  );
 
   const audit = auditPage({
     url: url.toString(),
     finalUrl: page.finalUrl,
     status: page.status,
     headers: page.headers,
-    html: page.body.toString('utf8'),
+    html,
     chain: page.chain,
     responseMs,
     robots,
     llmsStatus: llms ? llms.status : null,
     sitemapFound,
     httpHome,
+    sitePages,
+    links,
   });
   return {
     status: 200,

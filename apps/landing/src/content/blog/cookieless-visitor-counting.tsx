@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'cookieless-visitor-counting',
+  coverTitle: 'Counting visitors without cookies',
   title: 'How FlarePanel counts visitors without cookies',
   description:
     'FlarePanel counts visitors from a daily salted hash of IP address, user agent and project, with no tracking cookies. Here is exactly what the code does, what it stores and where it falls short.',

@@ -3,9 +3,11 @@ import type {
   TrackProperties,
 } from '@flarepanel/sdk';
 import { OpenPanel as OpenPanelBase } from '@flarepanel/sdk';
+import { collectWebVitals } from './web-vitals';
 
 export type * from '@flarepanel/sdk';
 export { OpenPanel as OpenPanelBase } from '@flarepanel/sdk';
+export type { WebVitals } from './web-vitals';
 
 export type SessionReplayOptions = {
   enabled: boolean;
@@ -74,6 +76,12 @@ export type OpenPanelOptions = OpenPanelBaseOptions & {
   trackScreenViews?: boolean;
   trackAttributes?: boolean;
   trackHashChanges?: boolean;
+  /**
+   * Report Core Web Vitals (LCP, INP, CLS, plus FCP and TTFB) as one
+   * `web_vitals` event per page load, sent when the page is hidden. Each
+   * report counts as one event. Off by default.
+   */
+  trackWebVitals?: boolean;
   sessionReplay?: SessionReplayOptions;
 };
 
@@ -128,6 +136,10 @@ export class OpenPanel extends OpenPanelBase {
 
       if (this.options.trackAttributes) {
         this.trackAttributes();
+      }
+
+      if (this.options.trackWebVitals) {
+        this.trackWebVitals();
       }
 
       if (this.options.sessionReplay?.enabled) {
@@ -282,6 +294,18 @@ export class OpenPanel extends OpenPanelBase {
     } else {
       window.addEventListener('locationchange', eventHandler);
     }
+  }
+
+  public trackWebVitals() {
+    if (this.isServer()) {
+      return;
+    }
+    // Vitals belong to the page that loaded, even after client-side routing.
+    const path = window.location.href;
+    const title = document.title;
+    collectWebVitals((vitals) => {
+      super.track('web_vitals', { ...vitals, __path: path, __title: title });
+    });
   }
 
   public trackAttributes() {

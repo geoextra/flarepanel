@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'analytics-wordpress-framer-webflow',
+  coverTitle: 'Analytics for WordPress, Framer and Webflow',
   title: 'Cookieless analytics for WordPress, Framer and Webflow, without code',
   description:
     'FlarePanel now has a WordPress plugin, a Framer plugin and a Webflow app. Paste a client ID and your site is tracked. On WordPress the plugin also shows which AI crawlers read your pages, and records WooCommerce orders as revenue.',

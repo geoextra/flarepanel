@@ -143,6 +143,31 @@ describe('chart rows from stored events', () => {
     expect(swedish.map((row) => row.count)).toEqual([1]);
   });
 
+  it('takes the 75th percentile of a property, as Web Vitals report it', () => {
+    const vitals = [1000, 2000, 3000, 4000, 5000].map((lcp, i) =>
+      event('web_vitals', T0 + i * MINUTE, `v${i}`, {
+        properties: { lcp: String(lcp) },
+      })
+    );
+    const p75 = feed(
+      new ChartAccumulator({
+        ...range('day'),
+        breakdowns: [],
+        timezone: 'UTC',
+        event: {
+          name: 'web_vitals',
+          filters: [],
+          segment: 'property_p75',
+          property: 'properties.lcp',
+        },
+      }),
+      vitals
+    )
+      .rows()
+      .filter((row) => row.label_0);
+    expect(p75.map((row) => row.count)).toEqual([4000]);
+  });
+
   it('keeps one event per user, the latest', () => {
     const latest = rows({
       event: { name: '*', filters: [], segment: 'one_event_per_user' },

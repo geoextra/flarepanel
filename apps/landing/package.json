@@ -6,11 +6,14 @@
   "scripts": {
     "dev": "next dev --port 3100",
     "build:tracker": "bun scripts/build-tracker.ts",
-    "build": "bun run build:tracker && bun run build:llms && next build",
+    "build": "bun run build:tracker && bun run build:stars && bun scripts/build-covers.ts --check && bun run build:llms && bun run build:ai && next build",
     "preview": "bun run build && wrangler dev",
     "deploy": "bun run build && wrangler deploy && bun ../../scripts/indexnow.ts flarepanel.dev out",
     "typecheck": "tsc --noEmit",
-    "build:llms": "bun scripts/build-llms.ts"
+    "build:llms": "bun scripts/build-llms.ts",
+    "build:ai": "bun scripts/build-ai-files.ts",
+    "build:stars": "bun scripts/build-stars.ts",
+    "build:covers": "bun scripts/build-covers.ts"
   },
   "dependencies": {
     "geist": "1.9.2",

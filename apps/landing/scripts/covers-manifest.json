@@ -1,0 +1,23 @@
+{
+  "ai-analytics-own-key": "[4,\"AI analytics on your own key\"]",
+  "ai-answer-visibility": "[4,\"Are you in ChatGPT’s answer?\"]",
+  "ai-crawler-user-agents": "[4,\"AI crawler user agents\"]",
+  "analytics-mcp-server": "[4,\"Ask your analytics from Claude\"]",
+  "analytics-without-clickhouse": "[4,\"Analytics without ClickHouse\"]",
+  "analytics-wordpress-framer-webflow": "[4,\"Analytics for WordPress, Framer and Webflow\"]",
+  "block-or-allow-ai-crawlers": "[4,\"Block AI training, stay in AI answers\"]",
+  "cloudflare-startup-credits-analytics": "[4,\"Analytics on startup credits\"]",
+  "cloudflare-web-analytics-alternative": "[4,\"Outgrowing Cloudflare Web Analytics?\"]",
+  "cloudflare-web-analytics-alternatives": "[4,\"Cloudflare Web Analytics alternatives\"]",
+  "cookieless-visitor-counting": "[4,\"Counting visitors without cookies\"]",
+  "how-flarepanel-runs-on-cloudflare": "[4,\"How FlarePanel runs on Cloudflare\"]",
+  "introducing-flarepanel": "[4,\"Introducing FlarePanel\"]",
+  "moving-from-openpanel": "[4,\"Moving from OpenPanel\"]",
+  "open-source-session-replay": "[4,\"Open-source session replay\"]",
+  "openpanel-alternative-cloudflare": "[4,\"OpenPanel, on Cloudflare\"]",
+  "self-host-analytics-docker": "[4,\"Self-host with Docker\"]",
+  "self-hosted-analytics-cloudflare-workers": "[4,\"Analytics on Cloudflare, compared\"]",
+  "seo-ai-readiness-checklist": "[4,\"The SEO and AI readiness checklist\"]",
+  "track-ai-crawlers": "[4,\"See which AI crawlers read your site\"]",
+  "track-ai-referral-traffic": "[4,\"Track visitors from AI answers\"]"
+}

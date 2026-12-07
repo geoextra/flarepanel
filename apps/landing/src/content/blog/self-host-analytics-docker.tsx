@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'self-host-analytics-docker',
+  coverTitle: 'Self-host with Docker',
   title: 'Self-host FlarePanel on your own server with Docker',
   description:
     'FlarePanel now runs on any Linux machine with Docker, as well as on Cloudflare. A walk through the install, upgrades, backups and data retention, and how to choose between the two.',

@@ -3,12 +3,12 @@
 showAskAi: false
 showFeedback: false
 title: SEO and AI readiness checker
-description: A free check of any page for about 40 SEO and AI search issues, with the fix for each, and the public API behind it.
+description: A free check of any page for about 50 SEO and AI search issues, broken links, 10 sampled pages and a Lighthouse browser test, and the public API behind it.
 ---
 
 # SEO and AI readiness checker
 
-The [SEO and AI readiness checker](https://flarepanel.dev/tools/seo-checker) grades one page the way search engines and AI assistants read it. It runs about 40 checks in eight groups, scores the page out of 100 and gives the fix for every warning. It is free, needs no account, and does not store the addresses you check.
+The [SEO and AI readiness checker](https://flarepanel.dev/tools/seo-checker) grades one page the way search engines and AI assistants read it. It runs about 50 checks in nine groups, tests the page's links, samples 10 more pages from your sitemap, scores the page out of 100 and gives the fix for every warning. A second part runs Google Lighthouse in a real browser. It is free, needs no account, and does not store the addresses you check.
 
 It is a separate tool from FlarePanel analytics: you do not need a project or the tracking script to use it.
 
@@ -21,23 +21,37 @@ For the address you enter, the checker requests:
 | The page itself, following up to 10 redirects | Every page-level check |
 | `/robots.txt` | Crawl rules for Googlebot and AI crawlers, the sitemap line, Content Signals |
 | `/llms.txt` | Whether the site publishes an llms.txt file |
-| The sitemap named in robots.txt, or `/sitemap.xml` | Whether a sitemap answers |
+| The sitemap named in robots.txt, or `/sitemap.xml` (and up to two child sitemaps of a sitemap index) | Whether a sitemap answers, and which pages to sample |
+| Up to 10 pages from the sitemap, spread across it | The "Other pages on the site" checks |
+| Up to 25 links on the page, internal ones first (`HEAD`, then `GET` if that fails) | Broken links |
 | `http://<host>/` without following redirects | Whether plain HTTP redirects to HTTPS |
 
-It reads the HTML the server sends and does not run JavaScript, which is also how most AI crawlers see a page. Pages larger than 3 MB, non-HTML responses and private or local addresses are refused.
+These checks read the HTML the server sends and do not run JavaScript, which is also how most AI crawlers see a page. The [real browser test](#real-browser-test) covers the JavaScript side. Pages larger than 3 MB, non-HTML responses and private or local addresses are refused.
 
 ## The checks
 
 | Group | Checks |
 |---|---|
-| Search basics | Status 200, at most one redirect, title (30 to 60 characters), meta description (70 to 160), canonical points to the page, no `noindex` in meta tags or `X-Robots-Tag`, one H1, `lang`, viewport, favicon |
+| Search basics | Status 200, at most one redirect, title (30 to 60 characters), meta description (70 to 160), canonical points to the page, no `noindex` in meta tags or `X-Robots-Tag`, one H1, `lang`, viewport, favicon, valid hreflang codes with an `x-default` |
 | Crawling and indexing | robots.txt answers, Googlebot may crawl the page, a sitemap answers |
 | AI readiness | OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User and PerplexityBot may read the page; `/llms.txt` exists; no `nosnippet` or `max-snippet:0`; content in `<main>`; headings do not skip levels. AI training crawlers and Content Signals are shown as notes |
 | Social previews | `og:title`, `og:description`, `og:image`; `og:url` matches the canonical; `og:image` is https; `twitter:card` |
 | Structured data | JSON-LD or microdata present, every JSON-LD block parses, Organization (or Person) on the home page |
-| Speed and page weight | Response under 800 ms, HTML under 150 KB, no render-blocking scripts in `<head>`, images have width and height |
+| Speed and page weight | Response under 800 ms, HTML under 150 KB, no render-blocking scripts in `<head>`, images have width and height, images in WebP or AVIF rather than JPEG, PNG or GIF |
 | Security | HTTPS, a permanent HTTP to HTTPS redirect, HSTS, `X-Content-Type-Options: nosniff`, a Content Security Policy, no mixed content |
-| Content and accessibility | At least 250 words, image alt text, every link has a name, no "click here" link text |
+| Content and accessibility | At least 250 words, image alt text, every link has a name, no "click here" link text, no broken links (a broken internal link fails, an external one warns), author and publish date on articles |
+| Other pages on the site | Sampled sitemap pages answer, have a title, description and H1, have no duplicate titles or descriptions, are not `noindex`, and are their own canonical |
+
+## Real browser test
+
+Next to the checks above, the page runs [Google Lighthouse](https://developer.chrome.com/docs/lighthouse) through the free PageSpeed Insights API. Google loads the page in Chrome on a simulated phone, runs its JavaScript, and reports:
+
+- scores out of 100 for performance, accessibility, best practices and SEO;
+- Core Web Vitals from real Chrome users over the last 28 days (LCP, INP, CLS), when the page has enough traffic;
+- the same metrics measured in that one test;
+- the biggest speed savings, and every failed accessibility, best-practice and SEO audit.
+
+This part takes 15 to 60 seconds and is not part of the score out of 100. The address is sent to Google for this test. To stay inside Google's free quota, each result is cached for 24 hours and the whole service runs at most 5,000 browser tests a day; past that, this section asks you to try again the next day while the other checks keep working.
 
 ## The score
 
@@ -77,11 +91,35 @@ curl "https://api.flarepanel.dev/tools/seo-audit?url=example.com/pricing"
 
 The values above are an example. `status` is one of `pass`, `warn`, `fail` or `info`; `fix` is present on `warn` and `fail`. Errors answer `400` with `{ "error": "..." }`.
 
-The endpoint allows 6 checks a minute per IP address and answers `429` above that. It is meant for spot checks, not for monitoring: the response format may change.
+The response also has `sitePages` (the sampled pages, with status, title, description, H1 count and noindex), `brokenLinks` and `linksTested`.
+
+The real browser test has its own endpoint:
+
+```bash
+curl "https://api.flarepanel.dev/tools/pagespeed?url=example.com"
+```
+
+It answers with `scores`, `lab`, `field` (null without real-user data), `issues`, `opportunities` and `cached`, or `503` when the daily limit is reached.
+
+Each endpoint allows 6 checks a minute per IP address and answers `429` above that. It is meant for spot checks, not for monitoring: the response format may change.
+
+## Score badge
+
+The [SEO score badge](https://flarepanel.dev/tools/seo-badge) shows a page's score as an SVG image for a README or footer:
+
+```md
+[![SEO score](https://api.flarepanel.dev/tools/seo-badge?url=example.com)](https://flarepanel.dev/tools/seo-checker?url=example.com)
+```
+
+The score is the checker's score without the Lighthouse test. It is kept for a day per address (only a hash of the address is stored), fresh checks across all badges are capped at 1,000 a day, and each IP address can load 60 badges a minute. When a check fails or the cap is reached, the badge says so instead of a score.
 
 ## Other free tools
 
+- [llms.txt generator](https://flarepanel.dev/tools/llms-txt-generator): an llms.txt built from a site's home page and up to 30 sitemap pages (`GET /tools/llms-txt?url=`, 6 a minute per IP).
+- [AI robots.txt generator](https://flarepanel.dev/tools/robots-txt-generator): a robots.txt that blocks or allows AI training and AI search crawlers separately, built in the browser.
 - [AI crawler checker](https://flarepanel.dev/tools/ai-crawler-checker): which AI crawlers a site's robots.txt allows, bot by bot.
+- [Open Graph preview](https://flarepanel.dev/tools/og-preview): how a link looks when shared, and which social tags are missing.
+- [UTM link builder](https://flarepanel.dev/tools/utm-builder): campaign links with consistent UTM values, built in the browser.
 - [URL checker](https://flarepanel.dev/tools/url-checker): status, redirects, response time, social tags and security headers.
 - [IP lookup](https://flarepanel.dev/tools/ip-lookup): country, region and city of an IP address.
 

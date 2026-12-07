@@ -7,7 +7,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Free SEO and AI readiness checker for any page',
   description:
-    'Check any page for about 40 SEO and AI search issues: titles, canonicals, structured data, llms.txt, AI crawler access, speed and security. Free.',
+    'Free SEO and AI search check: about 50 checks, 10 sampled pages, broken links and a real-browser Lighthouse test with Core Web Vitals. No sign-up.',
   path: '/tools/seo-checker',
   keywords: [
     'SEO checker',
@@ -24,7 +24,7 @@ export const metadata: Metadata = pageMetadata({
 const FAQ = [
   {
     q: 'What does the SEO and AI readiness checker test?',
-    a: 'About 40 things on one page, in eight groups: search basics (status, title, description, canonical, noindex, H1, language, viewport), crawling (robots.txt, Googlebot access, sitemap), AI readiness (AI search crawlers, llms.txt, snippet rules, semantic HTML, heading order), social previews, structured data, speed, security headers and content.',
+    a: 'About 50 checks in nine groups: search basics (status, title, description, canonical, noindex, H1, language, hreflang), crawling (robots.txt, Googlebot access, sitemap), AI readiness (AI search crawlers, llms.txt, snippet rules, semantic HTML, heading order), social previews, structured data, speed, security headers, content and broken links, and up to 10 other pages from your sitemap. On top of that, Google Lighthouse loads the page in a real browser and reports performance, Core Web Vitals, accessibility, best practices and SEO.',
   },
   {
     q: 'What is AI readiness?',
@@ -36,22 +36,22 @@ const FAQ = [
   },
   {
     q: 'Does it check my whole site?',
-    a: 'No, one page at a time, plus the site files that apply to every page: robots.txt, llms.txt, the sitemap and the plain-HTTP redirect. Check your home page first, then the pages you most want to rank or be cited.',
+    a: 'It checks the page you enter in depth, tests up to 25 of its links, and samples up to 10 other pages from your sitemap for errors, missing or duplicate titles and descriptions, noindex and canonical problems. It also reads the site files that apply to every page: robots.txt, llms.txt, the sitemap and the plain-HTTP redirect. It is not a full crawl of every page.',
   },
   {
     q: 'Is JavaScript run?',
-    a: 'No. The checker reads the HTML the server sends, which is what most AI crawlers see too, since they do not run JavaScript. If your content only appears after scripts run, crawlers may see an empty page.',
+    a: 'Both ways are checked. The main checks read the HTML the server sends, which is what most AI crawlers see, since they do not run JavaScript. The real browser test uses Google Lighthouse, which loads the page in Chrome with JavaScript, the way Googlebot and visitors see it. If the two disagree, your content may depend on scripts that crawlers never run.',
   },
   {
     q: 'Do you keep the pages I check?',
-    a: 'No. The address is fetched once to build the report and is not stored. Only public addresses can be checked, and each visitor can run six checks a minute.',
+    a: 'We do not store the address. It is fetched to build the report, and for the real browser test it is sent to Google’s PageSpeed Insights API, which loads the page on Google’s side. That result is cached for 24 hours so repeat checks are instant. Only public addresses can be checked, and each visitor can run six checks a minute.',
   },
 ];
 
 export default function SeoCheckerPage() {
   return (
     <ToolPage
-      lede="Grade any page the way search engines and AI assistants read it: about 40 checks covering titles, canonicals, structured data, AI crawler access, llms.txt, speed and security, each with the fix. Free, no sign-up, and we don't keep what you check."
+      lede="Grade any page the way search engines and AI assistants read it: about 50 checks with a fix for each, broken links, 10 more pages from your sitemap, and a real-browser Lighthouse test with Core Web Vitals. Free, no sign-up, and we don't store what you check."
       path="/tools/seo-checker"
       title="SEO and AI readiness checker"
     >

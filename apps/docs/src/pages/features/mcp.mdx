@@ -2,8 +2,8 @@
 # Ask AI and feedback need a server; this site is static.
 showAskAi: false
 showFeedback: false
-title: MCP server
-description: Connect Claude, Cursor and other AI tools to your FlarePanel data.
+title: MCP server for AI tools
+description: 'Connect Claude, Cursor and other AI tools to your FlarePanel data with the MCP server: create a token, add the server, and ask about your traffic.'
 ---
 
 # MCP server
@@ -75,3 +75,11 @@ Root clients can also create, edit, duplicate and delete dashboards and reports,
 - Anyone with the token can read what the client can read. Use a **read** client unless your AI tool needs to edit dashboards.
 - To revoke a token, delete its client under **Project settings → Clients / API keys**. Requests with it stop working.
 - A token in the address (`?token=`) can end up in logs and browser history. Prefer the header when your tool supports it.
+
+## Without a token
+
+The server answers the MCP handshake (`initialize`, `ping`) and lists its tools (`tools/list`) without a token, so a client or a directory can check it before you add one. Every tool call needs a token, and a wrong token is refused on every request.
+
+## Directories
+
+The FlarePanel MCP server is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.flarepanel-dev/flarepanel) as `io.github.flarepanel-dev/flarepanel`, and on [Glama](https://glama.ai/mcp/connectors/io.github.flarepanel-dev/flarepanel).

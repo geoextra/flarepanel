@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'track-ai-referral-traffic',
+  coverTitle: 'Track visitors from AI answers',
   title: 'How to track visitors from ChatGPT, Perplexity, Claude and Gemini',
   description:
     'People now click through to websites from AI answers. Here is how to see those visits, why some of them arrive as “direct”, and how FlarePanel sorts them into one AI channel without any setup.',

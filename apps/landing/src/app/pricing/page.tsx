@@ -24,6 +24,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     'A free plan with 3,000 events a month, paid plans from $1 a month for 5,000 events, every feature in every plan, and a 30-day free trial.',
   path: '/pricing',
+  alternateTypes: { 'text/markdown': '/pricing.md' },
 });
 
 const PROMISES = [

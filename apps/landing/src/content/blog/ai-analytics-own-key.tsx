@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'ai-analytics-own-key',
+  coverTitle: 'AI analytics on your own key',
   title: 'AI analytics on your own key: why FlarePanel does not resell AI',
   description:
     'Every AI feature in FlarePanel, from chat to insight summaries, runs on your own OpenAI or Anthropic API key. Here is what that means for cost, privacy and how the key is stored.',

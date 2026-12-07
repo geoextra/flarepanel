@@ -47,6 +47,7 @@ const zEventSeriesInput = z.object({
       'property_max',
       'property_min',
       'property_p50',
+      'property_p75',
       'property_p95',
       'property_p99',
     ])

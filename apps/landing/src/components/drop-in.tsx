@@ -177,13 +177,13 @@ export function DropIn() {
                 </div>
               </div>
             ) : null}
-            <div
-              aria-label="Install options"
-              className="flex items-center gap-1 border-rule border-b p-2"
-              onKeyDown={onTabKey}
-              role="tablist"
-            >
-              <div className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">
+            <div className="flex items-center gap-1 border-rule border-b p-2">
+              <div
+                aria-label="Install options"
+                className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]"
+                onKeyDown={onTabKey}
+                role="tablist"
+              >
                 {TABS.map((t) => (
                   <button
                     aria-controls={`panel-${t.id}`}

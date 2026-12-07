@@ -3,25 +3,30 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'self-hosted-analytics-cloudflare-workers',
+  coverTitle: 'Analytics on Cloudflare, compared',
   title:
-    'Self-hosted analytics on Cloudflare Workers: the open-source options compared',
+    'Cloudflare-native analytics: the open-source tools on Workers, compared',
   description:
-    'Which open-source analytics tools run on your own Cloudflare account, what each stores data in, what it tracks and what it costs: FlarePanel, Counterscale, Agent Analytics, and where Cloudflare Web Analytics fits.',
-  date: '2026-12-04',
+    'Which analytics tools run natively on Cloudflare, what each stores data in, what it tracks, its licence and its price: FlarePanel, Flareboard, Dataflare, Counterscale, Agent Analytics and Cloudflare Web Analytics.',
+  date: '2026-12-07',
   author: 'FlarePanel team',
   tags: ['Guides'],
   faq: [
     {
-      q: 'What analytics can I self-host on Cloudflare Workers?',
-      a: 'Open-source options that run entirely on your own Cloudflare account include FlarePanel (AGPL-3.0; full product analytics on Workers, D1, Durable Objects and R2), Counterscale (MIT; pageview analytics on Workers Analytics Engine) and Agent Analytics (MIT; events in D1, read from a CLI or HTTP). Cloudflare Web Analytics is free but is a Cloudflare service, not something you host.',
+      q: 'What analytics tools run natively on Cloudflare?',
+      a: 'Open-source tools built on Cloudflare Workers include FlarePanel (AGPL-3.0; product analytics on Workers, Durable Objects, D1 and R2, hosted or self-hosted), Flareboard (PolyForm Noncommercial; hosted, or self-hosted for noncommercial use), Dataflare (MIT; installed into your own account with a CLI), Counterscale (MIT; pageviews on Workers Analytics Engine) and Agent Analytics (MIT; events in D1). Cloudflare Web Analytics is free but is a Cloudflare service, not code you host.',
+    },
+    {
+      q: 'Which Cloudflare-native analytics tool can I self-host for a business?',
+      a: 'FlarePanel (AGPL-3.0), Dataflare, Counterscale and Agent Analytics (MIT) allow commercial self-hosting. Flareboard’s licence is PolyForm Noncommercial, so a company needs a separate commercial licence to self-host it; its hosted Cloud plans are for commercial use.',
     },
     {
       q: 'Can I self-host analytics on the Cloudflare Workers Free plan?',
-      a: 'Counterscale says it runs on a free or paid account. FlarePanel self-hosting is tested on Workers Paid ($5 a month) today, because its queries and background jobs need more than the Free plan’s 10 ms of CPU per request.',
+      a: 'Counterscale says it runs on a free or paid account, and Dataflare says small sites fit Workers Free. FlarePanel self-hosting is tested on Workers Paid ($5 a month) today, because its queries and background jobs need more than the Free plan’s 10 ms of CPU per request.',
     },
     {
       q: 'Do I need ClickHouse or Postgres to self-host analytics on Cloudflare?',
-      a: 'No. These tools use Cloudflare’s own storage: Workers Analytics Engine (Counterscale), D1 (Agent Analytics), or Durable Objects, D1 and R2 (FlarePanel). There is no database server to run.',
+      a: 'No. These tools use Cloudflare’s own storage: Workers Analytics Engine (Counterscale), D1 (Dataflare, Agent Analytics), or Durable Objects, D1 and R2 (FlarePanel, Flareboard). There is no database server to run.',
     },
   ],
 };
@@ -30,76 +35,87 @@ export default function Post() {
   return (
     <>
       <Callout>
-        <strong>Short answer:</strong> three open-source tools run entirely on
-        your own Cloudflare account: FlarePanel for full product analytics
-        (events, funnels, retention, replay), Counterscale for simple pageview
-        stats, and Agent Analytics for events you query from a CLI. Pick by how
-        much you need to track; all three avoid running a database server.
+        <strong>Short answer:</strong> five open-source tools run natively on
+        Cloudflare. FlarePanel is product analytics with AI crawler tracking,
+        hosted or on your own account. Flareboard is a broad hosted platform
+        whose self-hosting is noncommercial. Dataflare installs into your own
+        account from a CLI and is built for AI agents. Counterscale counts
+        pageviews, and Agent Analytics stores events you read from a CLI. None
+        of them needs a database server.
       </Callout>
 
       <p>
-        Most self-hosted analytics assumes a server with a database: Plausible
-        runs on Postgres and ClickHouse, Umami on its own database, PostHog on a
-        whole stack of services. Cloudflare Workers flips that: no machine to
-        patch, storage that is part of the platform, and a bill that follows
-        traffic. This page compares the tools built for it. Facts come from each
-        project’s own README, checked on 4 December 2026.
+        Most analytics assumes a server with a database: Plausible runs on
+        Postgres and ClickHouse, Umami on its own database, PostHog on a whole
+        stack of services. Cloudflare Workers flips that: no machine to patch,
+        storage that is part of the platform, and a bill that follows traffic.
+        This page compares the tools built for it. Facts come from each
+        project’s own site and README, checked on 7 December 2026. We make
+        FlarePanel, so weigh our view of it accordingly.
       </p>
 
       <h2>The options side by side</h2>
       <table>
         <thead>
           <tr>
-            <th />
-            <th>FlarePanel</th>
-            <th>Counterscale</th>
-            <th>Agent Analytics</th>
+            <th>Tool</th>
+            <th>Licence</th>
+            <th>Stores data in</th>
+            <th>Hosted plan</th>
+            <th>Tracks</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Licence</td>
+            <td>FlarePanel</td>
             <td>AGPL-3.0 (SDKs MIT)</td>
-            <td>MIT</td>
-            <td>MIT</td>
-          </tr>
-          <tr>
-            <td>Stores data in</td>
             <td>Durable Objects, D1, R2</td>
-            <td>Workers Analytics Engine, R2 for long-term</td>
-            <td>D1 (or SQLite off Cloudflare)</td>
-          </tr>
-          <tr>
-            <td>Tracks</td>
+            <td>Free up to 3,000 events a month; paid from $1</td>
             <td>
-              Pageviews, custom events, funnels, retention, profiles, session
-              replay, revenue, AI crawlers
+              Pageviews, events, funnels, retention, profiles, session replay,
+              revenue, Web Vitals, AI crawlers and AI answers
             </td>
-            <td>Pageviews, referrers, UTM sources</td>
-            <td>Pageviews and custom events, errors, vitals</td>
           </tr>
           <tr>
-            <td>How you read it</td>
-            <td>Dashboard, AI chat, MCP server, API</td>
-            <td>Dashboard</td>
-            <td>CLI and HTTP</td>
+            <td>Flareboard</td>
+            <td>PolyForm Noncommercial (SDK MIT)</td>
+            <td>Durable Objects, D1, R2, KV</td>
+            <td>Free up to 100K events a month; Cloud $19</td>
+            <td>
+              Web and product analytics, errors, Web Vitals; replay, heatmaps,
+              flags and experiments on paid plans
+            </td>
           </tr>
           <tr>
-            <td>Workers plan</td>
-            <td>Paid ($5 a month) today</td>
-            <td>Free or Paid</td>
-            <td>Not stated</td>
+            <td>Dataflare</td>
+            <td>MIT</td>
+            <td>D1, R2</td>
+            <td>No; runs in your own account</td>
+            <td>
+              Events, funnels, retention, replay, Web Vitals, feature flags and
+              experiments
+            </td>
           </tr>
           <tr>
-            <td>Hosted option</td>
-            <td>Yes, free up to 3,000 events a month</td>
+            <td>Counterscale</td>
+            <td>MIT</td>
+            <td>Workers Analytics Engine, R2 for long-term</td>
             <td>No</td>
+            <td>Pageviews, referrers, UTM sources</td>
+          </tr>
+          <tr>
+            <td>Agent Analytics</td>
+            <td>MIT</td>
+            <td>D1 (or SQLite off Cloudflare)</td>
             <td>Yes</td>
+            <td>Pageviews and custom events, errors, vitals</td>
           </tr>
         </tbody>
       </table>
       <p>
-        Sources:{' '}
+        Sources: <A href="https://flareboard.dev/pricing">Flareboard pricing</A>
+        , <A href="https://github.com/Go7hic/flareboard">Flareboard README</A>,{' '}
+        <A href="https://dataflare.dev/">Dataflare</A>,{' '}
         <A href="https://github.com/benvinegar/counterscale">
           Counterscale README
         </A>
@@ -109,6 +125,29 @@ export default function Post() {
         </A>
         , <A href="https://docs.flarepanel.dev/self-hosting">FlarePanel docs</A>
         .
+      </p>
+
+      <h2>Flareboard: the broadest feature list</h2>
+      <p>
+        Flareboard covers the most ground: web and product analytics, error
+        tracking, OpenTelemetry logs, and on its paid plans session replay,
+        heatmaps, feature flags, experiments and surveys. Its Free plan includes
+        100,000 events a month, and it accepts PostHog SDKs. Two things to check
+        before choosing it: the self-hosting licence is PolyForm Noncommercial,
+        so a company that wants to run it on its own account needs a separate
+        licence, and its AI assistant uses DeepSeek. Our{' '}
+        <A href="/compare/flareboard">Flareboard comparison</A> has the details.
+      </p>
+
+      <h2>Dataflare: analytics your coding agent sets up</h2>
+      <p>
+        Dataflare installs into your own Cloudflare account with{' '}
+        <code>npx dataflare-cli init</code> and is designed to be read by AI
+        agents: an MCP server, a CLI and SQL behind every chart. It has feature
+        flags and experiments evaluated in your Worker, and no hosted plan:
+        Cloudflare bills you directly. Its tracker keeps a device id in
+        localStorage unless you turn on its cookieless mode. See the{' '}
+        <A href="/compare/dataflare">Dataflare comparison</A>.
       </p>
 
       <h2>Counterscale: the smallest setup</h2>

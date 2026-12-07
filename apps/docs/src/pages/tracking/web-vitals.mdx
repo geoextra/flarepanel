@@ -1,0 +1,75 @@
+---
+# Ask AI and feedback need a server; this site is static.
+showAskAi: false
+showFeedback: false
+title: Core Web Vitals
+description: 'Measure LCP, INP and CLS for real visitors with one tracker option, and see the 75th percentile per page in the FlarePanel Web Vitals report.'
+---
+
+# Web Vitals
+
+FlarePanel measures Core Web Vitals in your visitors' browsers and shows them in **Web Vitals** in the dashboard sidebar. These are the numbers Google uses as a page experience signal in search, taken from real visits rather than a lab test.
+
+## Turn it on
+
+Add `trackWebVitals: true` to the tracker options.
+
+```html
+<script>
+  window.op = window.op || function (...args) { (window.op.q = window.op.q || []).push(args); };
+  window.op('init', {
+    clientId: 'YOUR_CLIENT_ID',
+    trackScreenViews: true,
+    trackWebVitals: true,
+  });
+</script>
+<script src="https://flarepanel.dev/op1.js" defer async></script>
+```
+
+With the npm package:
+
+```ts
+import { OpenPanel } from '@flarepanel/web';
+
+const op = new OpenPanel({
+  clientId: 'YOUR_CLIENT_ID',
+  trackScreenViews: true,
+  trackWebVitals: true,
+});
+```
+
+The option is off by default. No extra script is loaded: the tracker reads the browser's own Performance APIs.
+
+## What is sent
+
+One `web_vitals` event per page load, when the visitor leaves or hides the page. Its properties:
+
+| Property | Metric | Good | Poor |
+|---|---|---|---|
+| `lcp` | Largest Contentful Paint, ms | ≤ 2,500 | > 4,000 |
+| `inp` | Interaction to Next Paint, ms | ≤ 200 | > 500 |
+| `cls` | Cumulative Layout Shift | ≤ 0.1 | > 0.25 |
+| `fcp` | First Contentful Paint, ms | ≤ 1,800 | > 3,000 |
+| `ttfb` | Time to First Byte, ms | ≤ 800 | > 1,800 |
+
+LCP, INP and CLS are the three Core Web Vitals. The limits are Google's, from [web.dev/articles/vitals](https://web.dev/articles/vitals).
+
+- The event belongs to the page that loaded. In a single-page app, later client-side route changes do not get their own measurement.
+- A metric the browser cannot measure is left out. Chrome, Edge and other Chromium browsers report all five; Firefox and Safari report fewer, depending on the version.
+- A page opened in a background tab reports no LCP or FCP, because its paint times say nothing about the page.
+
+## Cost
+
+Each `web_vitals` event counts toward your monthly events, so turning it on adds about one event per page view. On a small plan, you can keep the option on only for some pages, or use the `filter` option to drop part of the events.
+
+## The report
+
+**Web Vitals** shows:
+
+- the 75th percentile of each metric for the selected period, rated Good, Needs improvement or Poor
+- LCP, INP and CLS over time
+- the busiest pages with their LCP, INP and CLS
+
+The 75th percentile means three in four page loads were at least this fast. Google rates a page by this value.
+
+You can also chart any metric in a report: pick the `web_vitals` event, choose **75th percentile of property** and the property, such as `lcp`.

@@ -6,6 +6,12 @@ public/op1.js
 public/op1-replay.js
 *.tsbuildinfo
 public/llms.txt
+public/llms-full.txt
+public/index.md
+public/features.md
+public/pricing.md
+public/compare.md
+public/product.json
 
 # impeccable-live-ignore-start
 .impeccable/hook.cache.json

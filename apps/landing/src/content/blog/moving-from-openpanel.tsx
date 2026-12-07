@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'moving-from-openpanel',
+  coverTitle: 'Moving from OpenPanel',
   title: 'Moving from OpenPanel to FlarePanel',
   description:
     'FlarePanel speaks the OpenPanel tracking protocol, so switching is mostly a new client ID and API URL. Here is how to switch the SDK, the script tag and server tracking, and what to check afterwards.',

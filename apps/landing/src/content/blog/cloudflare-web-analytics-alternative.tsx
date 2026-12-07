@@ -3,10 +3,12 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'cloudflare-web-analytics-alternative',
+  coverTitle: 'Outgrowing Cloudflare Web Analytics?',
   title: 'Outgrowing Cloudflare Web Analytics? What to add, and what to keep',
   description:
     'Cloudflare Web Analytics is free and private, but it has no custom events, no UTM campaigns and no funnels. Here is what it does well, where it stops, and how FlarePanel adds product analytics on the same Cloudflare network.',
   date: '2026-12-01',
+  updated: '2026-12-07',
   author: 'FlarePanel team',
   tags: ['Guides'],
   faq: [

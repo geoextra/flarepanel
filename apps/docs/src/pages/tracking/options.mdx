@@ -2,13 +2,13 @@
 # Ask AI and feedback need a server; this site is static.
 showAskAi: false
 showFeedback: false
-title: SDK options
-description: Every option of the web and server SDKs.
+title: SDK options and methods
+description: Every option of the FlarePanel web and server SDKs, with defaults, and every method you can call to track events and users.
 ---
 
 # SDK options
 
-| Option | Type | Default | |
+| Option | Type | Default | Description |
 |---|---|---|---|
 | `clientId` | `string` | required | Your project's client ID |
 | `clientSecret` | `string` | | Server only. Never ship it to browsers |
@@ -17,13 +17,14 @@ description: Every option of the web and server SDKs.
 | `trackOutgoingLinks` | `boolean` | `false` | A `link_out` event for clicks to other sites |
 | `trackAttributes` | `boolean` | `false` | Events from `data-track` attributes |
 | `trackHashChanges` | `boolean` | `false` | Treat `#hash` changes as route changes |
+| `trackWebVitals` | `boolean` | `false` | One `web_vitals` event per page load with LCP, INP, CLS, FCP and TTFB. See [Web Vitals](/tracking/web-vitals) |
 | `filter` | `(payload) => boolean` | | Return `false` to drop an event |
 | `disabled` | `boolean` | `false` | Queue events until `op.ready()` is called, for example after cookie consent |
 | `debug` | `boolean` | `false` | Log every call to the console |
 
 ## Methods
 
-| Method | |
+| Method | Description |
 |---|---|
 | `track(name, properties?)` | Send an event |
 | `identify({ profileId, ...})` | Tie events to a user and update their profile |

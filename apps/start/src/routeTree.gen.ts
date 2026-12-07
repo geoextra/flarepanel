@@ -44,6 +44,7 @@ import { Route as StepsOnboardingProjectIdVerifyRouteImport } from './routes/_st
 import { Route as StepsOnboardingProjectIdConnectRouteImport } from './routes/_steps.onboarding.$projectId.connect'
 import { Route as AppOrganizationIdMembersTabsRouteImport } from './routes/_app.$organizationId.members._tabs'
 import { Route as AppOrganizationIdAccountTabsRouteImport } from './routes/_app.$organizationId.account._tabs'
+import { Route as AppOrganizationIdProjectIdWebVitalsRouteImport } from './routes/_app.$organizationId.$projectId.web-vitals'
 import { Route as AppOrganizationIdProjectIdSessionsRouteImport } from './routes/_app.$organizationId.$projectId.sessions'
 import { Route as AppOrganizationIdProjectIdSeoRouteImport } from './routes/_app.$organizationId.$projectId.seo'
 import { Route as AppOrganizationIdProjectIdReportsRouteImport } from './routes/_app.$organizationId.$projectId.reports'
@@ -360,6 +361,12 @@ const AppOrganizationIdAccountTabsRoute =
   AppOrganizationIdAccountTabsRouteImport.update({
     id: '/_tabs',
     getParentRoute: () => AppOrganizationIdAccountRoute,
+  } as any)
+const AppOrganizationIdProjectIdWebVitalsRoute =
+  AppOrganizationIdProjectIdWebVitalsRouteImport.update({
+    id: '/web-vitals',
+    path: '/web-vitals',
+    getParentRoute: () => AppOrganizationIdProjectIdRoute,
   } as any)
 const AppOrganizationIdProjectIdSessionsRoute =
   AppOrganizationIdProjectIdSessionsRouteImport.update({
@@ -810,6 +817,7 @@ export interface FileRoutesByFullPath {
   '/$organizationId/$projectId/reports': typeof AppOrganizationIdProjectIdReportsRoute
   '/$organizationId/$projectId/seo': typeof AppOrganizationIdProjectIdSeoRoute
   '/$organizationId/$projectId/sessions': typeof AppOrganizationIdProjectIdSessionsRoute
+  '/$organizationId/$projectId/web-vitals': typeof AppOrganizationIdProjectIdWebVitalsRoute
   '/$organizationId/account': typeof AppOrganizationIdAccountTabsRouteWithChildren
   '/$organizationId/members': typeof AppOrganizationIdMembersTabsRouteWithChildren
   '/onboarding/$projectId/connect': typeof StepsOnboardingProjectIdConnectRoute
@@ -906,6 +914,7 @@ export interface FileRoutesByTo {
   '/$organizationId/$projectId/reports': typeof AppOrganizationIdProjectIdReportsRoute
   '/$organizationId/$projectId/seo': typeof AppOrganizationIdProjectIdSeoRoute
   '/$organizationId/$projectId/sessions': typeof AppOrganizationIdProjectIdSessionsRoute
+  '/$organizationId/$projectId/web-vitals': typeof AppOrganizationIdProjectIdWebVitalsRoute
   '/$organizationId/account': typeof AppOrganizationIdAccountTabsIndexRoute
   '/$organizationId/members': typeof AppOrganizationIdMembersTabsIndexRoute
   '/onboarding/$projectId/connect': typeof StepsOnboardingProjectIdConnectRoute
@@ -998,6 +1007,7 @@ export interface FileRoutesById {
   '/_app/$organizationId/$projectId/reports': typeof AppOrganizationIdProjectIdReportsRoute
   '/_app/$organizationId/$projectId/seo': typeof AppOrganizationIdProjectIdSeoRoute
   '/_app/$organizationId/$projectId/sessions': typeof AppOrganizationIdProjectIdSessionsRoute
+  '/_app/$organizationId/$projectId/web-vitals': typeof AppOrganizationIdProjectIdWebVitalsRoute
   '/_app/$organizationId/account': typeof AppOrganizationIdAccountRouteWithChildren
   '/_app/$organizationId/account/_tabs': typeof AppOrganizationIdAccountTabsRouteWithChildren
   '/_app/$organizationId/members': typeof AppOrganizationIdMembersRouteWithChildren
@@ -1109,6 +1119,7 @@ export interface FileRouteTypes {
     | '/$organizationId/$projectId/reports'
     | '/$organizationId/$projectId/seo'
     | '/$organizationId/$projectId/sessions'
+    | '/$organizationId/$projectId/web-vitals'
     | '/$organizationId/account'
     | '/$organizationId/members'
     | '/onboarding/$projectId/connect'
@@ -1205,6 +1216,7 @@ export interface FileRouteTypes {
     | '/$organizationId/$projectId/reports'
     | '/$organizationId/$projectId/seo'
     | '/$organizationId/$projectId/sessions'
+    | '/$organizationId/$projectId/web-vitals'
     | '/$organizationId/account'
     | '/$organizationId/members'
     | '/onboarding/$projectId/connect'
@@ -1296,6 +1308,7 @@ export interface FileRouteTypes {
     | '/_app/$organizationId/$projectId/reports'
     | '/_app/$organizationId/$projectId/seo'
     | '/_app/$organizationId/$projectId/sessions'
+    | '/_app/$organizationId/$projectId/web-vitals'
     | '/_app/$organizationId/account'
     | '/_app/$organizationId/account/_tabs'
     | '/_app/$organizationId/members'
@@ -1675,6 +1688,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$organizationId/account'
       preLoaderRoute: typeof AppOrganizationIdAccountTabsRouteImport
       parentRoute: typeof AppOrganizationIdAccountRoute
+    }
+    '/_app/$organizationId/$projectId/web-vitals': {
+      id: '/_app/$organizationId/$projectId/web-vitals'
+      path: '/web-vitals'
+      fullPath: '/$organizationId/$projectId/web-vitals'
+      preLoaderRoute: typeof AppOrganizationIdProjectIdWebVitalsRouteImport
+      parentRoute: typeof AppOrganizationIdProjectIdRoute
     }
     '/_app/$organizationId/$projectId/sessions': {
       id: '/_app/$organizationId/$projectId/sessions'
@@ -2536,6 +2556,7 @@ interface AppOrganizationIdProjectIdRouteChildren {
   AppOrganizationIdProjectIdReportsRoute: typeof AppOrganizationIdProjectIdReportsRoute
   AppOrganizationIdProjectIdSeoRoute: typeof AppOrganizationIdProjectIdSeoRoute
   AppOrganizationIdProjectIdSessionsRoute: typeof AppOrganizationIdProjectIdSessionsRoute
+  AppOrganizationIdProjectIdWebVitalsRoute: typeof AppOrganizationIdProjectIdWebVitalsRoute
   AppOrganizationIdProjectIdIndexRoute: typeof AppOrganizationIdProjectIdIndexRoute
   AppOrganizationIdProjectIdAiRoute: typeof AppOrganizationIdProjectIdAiRouteWithChildren
   AppOrganizationIdProjectIdDashboardsDashboardIdRoute: typeof AppOrganizationIdProjectIdDashboardsDashboardIdRoute
@@ -2573,6 +2594,8 @@ const AppOrganizationIdProjectIdRouteChildren: AppOrganizationIdProjectIdRouteCh
     AppOrganizationIdProjectIdSeoRoute: AppOrganizationIdProjectIdSeoRoute,
     AppOrganizationIdProjectIdSessionsRoute:
       AppOrganizationIdProjectIdSessionsRoute,
+    AppOrganizationIdProjectIdWebVitalsRoute:
+      AppOrganizationIdProjectIdWebVitalsRoute,
     AppOrganizationIdProjectIdIndexRoute: AppOrganizationIdProjectIdIndexRoute,
     AppOrganizationIdProjectIdAiRoute:
       AppOrganizationIdProjectIdAiRouteWithChildren,

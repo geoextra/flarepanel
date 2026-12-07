@@ -18,7 +18,17 @@ export const TOOLS = [
   {
     href: '/tools/seo-checker',
     name: 'SEO and AI readiness checker',
-    body: 'About 40 checks on one page: titles, canonicals, structured data, AI crawler access, llms.txt, speed and security, each with a fix.',
+    body: 'About 50 checks with fixes, broken links, 10 sampled pages and a real-browser Lighthouse test with Core Web Vitals.',
+  },
+  {
+    href: '/tools/llms-txt-generator',
+    name: 'llms.txt generator',
+    body: 'Reads your home page and sitemap and writes an llms.txt that lists your main pages, ready to edit and publish.',
+  },
+  {
+    href: '/tools/robots-txt-generator',
+    name: 'AI robots.txt generator',
+    body: 'Choose which AI crawlers may read your site, training and AI search separately, and copy the robots.txt.',
   },
   {
     href: '/tools/ai-crawler-checker',
@@ -29,6 +39,21 @@ export const TOOLS = [
     href: '/tools/url-checker',
     name: 'URL checker',
     body: 'Status, speed, redirects, SEO tags, social previews and security headers of any public page.',
+  },
+  {
+    href: '/tools/og-preview',
+    name: 'Open Graph preview',
+    body: 'How a link looks when shared on X, LinkedIn, Slack and Facebook, and which social tags are missing.',
+  },
+  {
+    href: '/tools/utm-builder',
+    name: 'UTM link builder',
+    body: 'Campaign links with utm_source, utm_medium and utm_campaign, with presets and consistent values.',
+  },
+  {
+    href: '/tools/seo-badge',
+    name: 'SEO score badge',
+    body: 'Your SEO and AI readiness score as a badge for a README or footer, updated daily.',
   },
   {
     href: '/tools/ip-lookup',

@@ -1,12 +1,11 @@
 import {
   ArrowRight,
   BadgeCheck,
-  Bot,
+  Check,
   Cloud,
   Code2,
   Cookie,
   Layers,
-  Sparkles,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Container, SectionHeading } from './ui';
@@ -75,44 +74,49 @@ export function Facts() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Feature bands: one claim, three points, one real piece of the UI.   */
+/* Feature cards: the product doing the thing on top, the claim below. */
 /* ------------------------------------------------------------------ */
 
 function SampleTag() {
   return (
-    <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-[9.5px] text-faint uppercase tracking-[0.08em]">
+    <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-[9.5px] text-muted uppercase tracking-[0.08em]">
       Sample data
     </span>
   );
 }
 
-/** A dashboard panel in the app's own world: card, line, 10px labels. */
-function AppPanel({
+const LABEL = 'font-mono text-[10px] text-app-muted uppercase tracking-[0.5px]';
+
+/**
+ * The top of a card: a dashboard panel in the app's own world, cut off by
+ * the card's edge and fading out, so it reads as a window onto the product.
+ */
+function Stage({
+  children,
   title,
   meta,
-  children,
 }: {
+  children: ReactNode;
   title: string;
   meta: string;
-  children: ReactNode;
 }) {
   return (
     <div
       aria-hidden
-      className="overflow-hidden rounded-[18px] border border-rule bg-app-bg p-3 sm:p-4"
+      className="relative h-[320px] overflow-hidden border-rule border-b px-5 pt-5 sm:h-[360px] sm:px-8 sm:pt-8"
     >
-      <div className="flex items-center justify-between gap-3 px-1 pb-3">
-        <div className="flex min-w-0 items-baseline gap-2.5">
-          <span className="truncate font-semibold text-[14px] text-app-text tracking-[-0.01em]">
-            {title}
-          </span>
-          <span className="hidden font-mono text-[11px] text-app-muted sm:inline">
-            {meta}
-          </span>
+      <div className="h-full rounded-t-xl border border-app-line border-b-0 bg-app-bg [mask-image:linear-gradient(to_bottom,black_62%,transparent)]">
+        <div className="flex items-center justify-between gap-3 border-app-line border-b px-4 py-3">
+          <div className="flex min-w-0 items-baseline gap-2.5">
+            <span className="truncate font-semibold text-[13px] text-app-text tracking-[-0.01em]">
+              {title}
+            </span>
+            <span className="hidden font-mono text-[11px] text-app-muted sm:inline">
+              {meta}
+            </span>
+          </div>
+          <SampleTag />
         </div>
-        <SampleTag />
-      </div>
-      <div className="rounded-xl border border-app-line bg-app-card">
         {children}
       </div>
     </div>
@@ -120,88 +124,94 @@ function AppPanel({
 }
 
 const BOT_GROUPS = [
-  { name: 'AI answers', hits: 1284, color: '#ff6a4d' },
-  { name: 'AI search indexing', hits: 2911, color: '#4cb0e5' },
   { name: 'AI training', hits: 6420, color: '#a064db' },
   { name: 'Search engines', hits: 3876, color: '#08b6af' },
+  { name: 'AI search indexing', hits: 2911, color: '#4cb0e5' },
+  { name: 'AI answers', hits: 1284, color: '#ff6a4d' },
 ] as const;
+
+const GROUP_COLOR = Object.fromEntries(
+  BOT_GROUPS.map((g) => [g.name, g.color])
+) as Record<string, string>;
 
 const BOTS = [
-  ['ChatGPT-User', 'AI answers', 812, true],
-  ['GPTBot', 'AI training', 3104, true],
-  ['ClaudeBot', 'AI training', 1987, true],
-  ['PerplexityBot', 'AI search indexing', 1240, true],
-  ['OAI-SearchBot', 'AI search indexing', 1022, true],
-  ['Googlebot', 'Search engines', 3876, true],
+  ['GPTBot', 'AI training', 3104],
+  ['Googlebot', 'Search engines', 3876],
+  ['ClaudeBot', 'AI training', 1987],
+  ['PerplexityBot', 'AI search indexing', 1240],
+  ['OAI-SearchBot', 'AI search indexing', 1022],
+  ['ChatGPT-User', 'AI answers', 812],
 ] as const;
 
-function CrawlerPanel() {
-  const max = Math.max(...BOT_GROUPS.map((g) => g.hits));
+function CrawlerStage() {
   const total = BOT_GROUPS.reduce((n, g) => n + g.hits, 0);
   return (
-    <AppPanel meta="Last 30 days" title="Bots & AI crawlers">
-      <div className="grid gap-2.5 border-app-line border-b p-4">
+    <Stage meta="Last 30 days" title="Bots & AI crawlers">
+      <div className="px-4 pt-4 pb-3">
         <div className="flex items-baseline justify-between">
-          <span className="font-mono text-[10px] text-app-muted uppercase tracking-[0.5px]">
-            Bot hits
-          </span>
+          <span className={LABEL}>Bot hits</span>
           <span className="tabular font-mono font-semibold text-[19px] text-app-text">
             {total.toLocaleString('en-US')}
           </span>
         </div>
-        {BOT_GROUPS.map((g) => (
-          <div
-            className="grid grid-cols-[128px_minmax(0,1fr)_44px] items-center gap-3 text-[12px]"
-            key={g.name}
-          >
-            <span className="truncate text-app-nav">{g.name}</span>
-            <span className="h-1.5 overflow-hidden rounded-full bg-app-field">
+        <div className="mt-3 flex h-2 gap-[3px] overflow-hidden rounded-full">
+          {BOT_GROUPS.map((g) => (
+            <span
+              className="h-full first:rounded-l-full last:rounded-r-full"
+              key={g.name}
+              style={{
+                width: `${(g.hits / total) * 100}%`,
+                background: g.color,
+              }}
+            />
+          ))}
+        </div>
+        <div className="mt-3 grid gap-x-6 gap-y-1.5 text-[11.5px] sm:grid-cols-2">
+          {BOT_GROUPS.map((g) => (
+            <div className="flex items-center gap-2" key={g.name}>
               <span
-                className="block h-full rounded-full"
-                style={{
-                  width: `${(g.hits / max) * 100}%`,
-                  backgroundColor: g.color,
-                }}
+                className="size-1.5 shrink-0 rounded-full"
+                style={{ background: g.color }}
               />
+              <span className="truncate text-app-nav">{g.name}</span>
+              <span className="tabular ml-auto font-mono text-app-muted">
+                {g.hits.toLocaleString('en-US')}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="border-app-line border-t">
+        <div
+          className={`grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-4 py-2 sm:grid-cols-[minmax(0,1fr)_150px_64px] ${LABEL}`}
+        >
+          <span>Bot</span>
+          <span className="hidden sm:block">Group</span>
+          <span className="text-right">Hits</span>
+        </div>
+        {BOTS.map(([name, group, hits]) => (
+          <div
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-app-line border-t px-4 py-2 text-[12px] sm:grid-cols-[minmax(0,1fr)_150px_64px]"
+            key={name}
+          >
+            <span className="flex min-w-0 items-center gap-1.5 font-medium text-app-text">
+              <span className="truncate">{name}</span>
+              <BadgeCheck className="size-3.5 shrink-0 text-chart-teal" />
             </span>
-            <span className="tabular text-right font-mono text-[11.5px] text-app-muted">
-              {g.hits.toLocaleString('en-US')}
+            <span className="hidden items-center gap-2 text-app-muted sm:flex">
+              <span
+                className="size-1.5 shrink-0 rounded-full"
+                style={{ background: GROUP_COLOR[group] }}
+              />
+              <span className="truncate">{group}</span>
+            </span>
+            <span className="tabular text-right font-mono text-app-nav">
+              {hits.toLocaleString('en-US')}
             </span>
           </div>
         ))}
       </div>
-      <table className="w-full text-[12px]">
-        <thead>
-          <tr className="text-left font-mono text-[10px] text-app-muted uppercase tracking-[0.5px]">
-            <th className="px-4 py-2.5 font-normal">Bot</th>
-            <th className="hidden px-2 py-2.5 font-normal sm:table-cell">
-              Group
-            </th>
-            <th className="px-4 py-2.5 text-right font-normal">Hits</th>
-          </tr>
-        </thead>
-        <tbody>
-          {BOTS.map(([name, group, hits, verified]) => (
-            <tr className="border-app-line border-t" key={name}>
-              <td className="px-4 py-2">
-                <span className="flex items-center gap-1.5 font-medium text-app-text">
-                  {name}
-                  {verified ? (
-                    <BadgeCheck className="size-3.5 text-chart-teal" />
-                  ) : null}
-                </span>
-              </td>
-              <td className="hidden px-2 py-2 text-app-muted sm:table-cell">
-                {group}
-              </td>
-              <td className="tabular px-4 py-2 text-right font-mono text-app-nav">
-                {hits.toLocaleString('en-US')}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </AppPanel>
+    </Stage>
   );
 }
 
@@ -211,50 +221,38 @@ const MCP_ROWS = [
   ['/docs/quickstart', 655, -9],
 ] as const;
 
-function McpPanel() {
+const MCP_CLIENTS = ['Claude', 'Cursor', 'VS Code', 'Windsurf', 'Raycast'];
+
+function McpStage() {
   return (
-    <div
-      aria-hidden
-      className="overflow-hidden rounded-[18px] border border-rule bg-panel"
-    >
-      <div className="flex items-center justify-between border-rule border-b px-4 py-3">
-        <span className="font-mono text-[11.5px] text-faint">Terminal</span>
-        <SampleTag />
-      </div>
-      <pre className="overflow-x-auto px-4 py-4 font-mono text-[11.5px] text-soft leading-[1.9] sm:text-[12.5px]">
-        <code>
-          <span className="text-faint">$ </span>claude mcp add --transport http
-          flarepanel \{'\n'}
-          {'    '}https://api.flarepanel.dev/mcp \{'\n'}
-          {'    '}--header{' '}
-          <span className="text-muted">
-            &quot;Authorization: Bearer $FLAREPANEL_TOKEN&quot;
-          </span>
-          {'\n'}
-          <span className="text-up">✓</span>{' '}
-          <span className="text-faint">Added HTTP MCP server flarepanel</span>
-        </code>
-      </pre>
-      <div className="grid gap-3 border-rule border-t bg-ink/60 p-4">
-        <div className="ml-auto max-w-[85%] rounded-xl rounded-br-sm bg-raised px-3.5 py-2.5 text-[13px] text-paper">
+    <Stage meta="Read-only token" title="flarepanel · MCP">
+      <div className="grid gap-3 p-4">
+        <div className="flex flex-wrap gap-1.5">
+          {MCP_CLIENTS.map((client) => (
+            <span
+              className="rounded-md border border-app-line px-2 py-0.5 text-[11px] text-app-nav"
+              key={client}
+            >
+              {client}
+            </span>
+          ))}
+        </div>
+        <div className="ml-auto max-w-[88%] rounded-xl rounded-br-sm bg-app-field px-3 py-2 text-[12.5px] text-app-text">
           Which pages lost the most traffic this week?
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-faint">
-          <span className="rounded-md border border-rule px-2 py-0.5">
-            flarepanel · get_top_pages
-          </span>
-          <span className="rounded-md border border-rule px-2 py-0.5">
-            range: 7d vs previous
-          </span>
+        <div className="flex items-center gap-2 font-mono text-[10.5px] text-app-muted">
+          <span className="size-1.5 rounded-full bg-up" />
+          get_top_pages
+          <span className="text-app-line">·</span>7d vs previous
         </div>
-        <div className="rounded-xl border border-rule bg-panel">
+        <div className="rounded-lg border border-app-line bg-app-card">
           {MCP_ROWS.map(([path, views, delta], i) => (
             <div
-              className={`grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 px-3.5 py-2 text-[12.5px] ${i ? 'border-rule border-t' : ''}`}
+              className={`grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-3 py-1.5 text-[11.5px] ${i ? 'border-app-line border-t' : ''}`}
               key={path}
             >
-              <span className="truncate font-mono text-soft">{path}</span>
-              <span className="tabular font-mono text-muted">
+              <span className="truncate font-mono text-app-nav">{path}</span>
+              <span className="tabular font-mono text-app-muted">
                 {views.toLocaleString('en-US')}
               </span>
               <span className="tabular font-mono text-crimson">
@@ -263,12 +261,12 @@ function McpPanel() {
             </div>
           ))}
         </div>
-        <p className="text-[13px] text-muted leading-[1.55]">
-          <span className="text-paper">/pricing</span> fell the most, down 24%
-          week on week, mostly from Google. The other two dropped with it.
+        <p className="text-[12.5px] text-app-muted leading-[1.55]">
+          <span className="text-app-text">/pricing</span> fell the most, down
+          24% week on week, mostly from Google.
         </p>
       </div>
-    </div>
+    </Stage>
   );
 }
 
@@ -280,29 +278,30 @@ const STORED = [
   ['Data location (self-hosted)', 'Your own Cloudflare account'],
 ] as const;
 
-function PrivacyPanel() {
+function PrivacyLedger() {
   return (
     <div
       aria-hidden
-      className="overflow-hidden rounded-[18px] border border-rule bg-panel"
+      className="overflow-hidden rounded-xl border border-app-line bg-app-bg"
     >
-      <div className="flex items-center justify-between border-rule border-b px-4 py-3">
-        <span className="font-medium text-[13px] text-soft">
+      <div className="flex items-center justify-between border-app-line border-b px-4 py-3">
+        <span className="font-semibold text-[13px] text-app-text tracking-[-0.01em]">
           What one pageview keeps
         </span>
+        <span className={LABEL}>Per event</span>
       </div>
-      <dl className="text-[13px]">
+      <dl className="text-[12.5px]">
         {STORED.map(([label, value], i) => (
           <div
-            className={`grid gap-1 px-4 py-3 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-4 ${i ? 'border-rule border-t' : ''}`}
+            className={`grid gap-1 px-4 py-3 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-4 ${i ? 'border-app-line border-t' : ''}`}
             key={label}
           >
-            <dt className="text-muted">{label}</dt>
+            <dt className="text-app-muted">{label}</dt>
             <dd
               className={
                 value.startsWith('hash(')
-                  ? 'font-mono text-[12.5px] text-paper'
-                  : 'text-paper'
+                  ? 'font-mono text-[12px] text-app-text'
+                  : 'text-app-text'
               }
             >
               {value}
@@ -314,63 +313,68 @@ function PrivacyPanel() {
   );
 }
 
-const BANDS: Array<{
+interface CardLink {
+  label: string;
+  href: string;
+}
+
+function CardLinks({ link, extra }: { link: CardLink; extra?: CardLink }) {
+  return (
+    <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-6">
+      <a
+        className="group inline-flex items-center gap-2 text-[15px] text-paper underline decoration-rule-strong underline-offset-[0.3em] transition-colors hover:decoration-ember"
+        href={link.href}
+        rel={link.href.startsWith('http') ? 'noopener' : undefined}
+      >
+        {link.label}
+        <ArrowRight
+          aria-hidden
+          className="size-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-0.5"
+        />
+      </a>
+      {extra ? (
+        <a
+          className="text-[15px] text-muted underline decoration-rule underline-offset-[0.3em] transition-colors hover:text-paper hover:decoration-rule-strong"
+          href={extra.href}
+        >
+          {extra.label}
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+function CardText({
+  id,
+  title,
+  children,
+}: {
   id: string;
-  icon: typeof Bot;
   title: string;
-  body: string;
-  points: string[];
-  link: { label: string; href: string };
-  /** A second, quieter link, such as a free tool. */
-  extra?: { label: string; href: string };
-  visual: ReactNode;
-}> = [
-  {
-    id: 'crawlers',
-    icon: Bot,
-    title: 'See which AI reads your site.',
-    body: 'Crawlers never run JavaScript, so script-based analytics cannot see them. FlarePanel reads them at the edge and sorts every hit by why it came.',
-    points: [
-      'GPTBot, ClaudeBot, PerplexityBot and hundreds more, by name',
-      'AI answers, AI search and AI training kept apart',
-      'Verified against the crawler’s published IP ranges',
-    ],
-    link: {
-      label: 'AI crawler tracking',
-      href: `${site.docs}/tracking/ai-crawlers`,
-    },
-    extra: {
-      label: 'Check your robots.txt for free',
-      href: '/tools/ai-crawler-checker',
-    },
-    visual: <CrawlerPanel />,
-  },
-  {
-    id: 'mcp',
-    icon: Sparkles,
-    title: 'Ask your analytics from Claude or Cursor.',
-    body: 'A built-in MCP server lets your AI tools query your own data, and the dashboard’s chat answers in plain words on your own OpenAI or Anthropic key.',
-    points: [
-      'Works with Claude, Cursor, VS Code, Windsurf and Raycast',
-      'Read-only tokens, scoped to one project',
-      'Bring your own model key: no AI markup on your bill',
-    ],
-    link: { label: 'Connect an AI tool', href: `${site.docs}/features/mcp` },
-    visual: <McpPanel />,
-  },
-  {
-    id: 'privacy',
-    icon: Cookie,
-    title: 'Private by how it is built.',
-    body: 'No tracking cookies and no stored IP addresses. Hosted data stays on Cloudflare; self-hosted data never leaves your own account.',
-    points: [
-      'A visitor cannot be followed from one day to the next',
-      'DPA and the full subprocessor list are public',
-      'Export through the API at any time, delete with the project',
-    ],
-    link: { label: 'Privacy policy', href: '/privacy' },
-    visual: <PrivacyPanel />,
-  },
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <h3
+        className="font-semibold text-[22px] text-paper leading-[1.2] tracking-[-0.02em] sm:text-[24px]"
+        id={id}
+      >
+        {title}
+      </h3>
+      <div className="mt-3 max-w-[54ch] text-[15px] text-muted leading-[1.6]">
+        {children}
+      </div>
+    </>
+  );
+}
+
+const CARD =
+  'flex flex-col overflow-hidden rounded-2xl border border-rule bg-panel';
+
+const PRIVACY_POINTS = [
+  'A visitor cannot be followed from one day to the next',
+  'DPA and the full subprocessor list are public',
+  'Export through the API at any time, delete with the project',
 ];
 
 export function Features() {
@@ -391,69 +395,94 @@ export function Features() {
             any privacy review.
           </p>
         </SectionHeading>
-        <div className="mt-16 grid gap-20 sm:mt-20 lg:gap-28">
-          {BANDS.map((band, i) => (
-            <article
-              aria-labelledby={`band-${band.id}`}
-              className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20"
-              key={band.id}
-            >
-              <div className={i % 2 === 1 ? 'lg:order-2' : ''}>
-                <band.icon
-                  aria-hidden
-                  className="size-5 text-soft"
-                  strokeWidth={1.6}
-                />
-                <h3
-                  className="display mt-5 max-w-[18ch] text-[30px] sm:text-[38px]"
-                  id={`band-${band.id}`}
-                >
-                  {band.title}
-                </h3>
-                <p className="mt-4 max-w-[52ch] text-[16px] text-muted leading-[1.6]">
-                  {band.body}
+
+        <div className="mt-16 grid gap-4 sm:mt-20 lg:grid-cols-12">
+          <article
+            aria-labelledby="band-crawlers"
+            className={`${CARD} lg:col-span-7`}
+          >
+            <CrawlerStage />
+            <div className="flex flex-1 flex-col p-7 sm:p-9">
+              <CardText
+                id="band-crawlers"
+                title="See which AI reads your site."
+              >
+                <p>
+                  Crawlers never run JavaScript, so script-based analytics
+                  cannot see them. FlarePanel reads GPTBot, ClaudeBot,
+                  PerplexityBot and hundreds more at the edge, checks them
+                  against their published IP ranges, and sorts every hit into AI
+                  answers, AI search or AI training.
                 </p>
-                <ul className="mt-7 border-rule border-t">
-                  {band.points.map((point) => (
-                    <li
-                      className="flex gap-3 border-rule border-b py-3 text-[15px] text-soft"
-                      key={point}
-                    >
-                      <span
-                        aria-hidden
-                        className="mt-[11px] h-px w-3 shrink-0 bg-rule-strong"
-                      />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  className="group mt-6 inline-flex items-center gap-2 text-[15px] text-paper underline decoration-rule-strong underline-offset-[0.3em] transition-colors hover:decoration-ember"
-                  href={band.link.href}
-                  rel={
-                    band.link.href.startsWith('http') ? 'noopener' : undefined
-                  }
-                >
-                  {band.link.label}
-                  <ArrowRight
-                    aria-hidden
-                    className="size-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-0.5"
-                  />
-                </a>
-                {band.extra ? (
-                  <a
-                    className="mt-6 ml-6 inline-flex items-center text-[15px] text-muted underline decoration-rule underline-offset-[0.3em] transition-colors hover:text-paper hover:decoration-rule-strong"
-                    href={band.extra.href}
-                  >
-                    {band.extra.label}
-                  </a>
-                ) : null}
-              </div>
-              <div className={`min-w-0 ${i % 2 === 1 ? 'lg:order-1' : ''}`}>
-                {band.visual}
-              </div>
-            </article>
-          ))}
+              </CardText>
+              <CardLinks
+                extra={{
+                  label: 'Check your robots.txt for free',
+                  href: '/tools/ai-crawler-checker',
+                }}
+                link={{
+                  label: 'AI crawler tracking',
+                  href: `${site.docs}/tracking/ai-crawlers`,
+                }}
+              />
+            </div>
+          </article>
+
+          <article
+            aria-labelledby="band-mcp"
+            className={`${CARD} lg:col-span-5`}
+          >
+            <McpStage />
+            <div className="flex flex-1 flex-col p-7 sm:p-9">
+              <CardText
+                id="band-mcp"
+                title="Ask your analytics from Claude or Cursor."
+              >
+                <p>
+                  A built-in MCP server lets your AI tools query one project
+                  with a read-only token. The dashboard’s chat runs on your own
+                  OpenAI or Anthropic key, with no AI markup on your bill.
+                </p>
+              </CardText>
+              <CardLinks
+                link={{
+                  label: 'Connect an AI tool',
+                  href: `${site.docs}/features/mcp`,
+                }}
+              />
+            </div>
+          </article>
+
+          <article
+            aria-labelledby="band-privacy"
+            className={`${CARD} lg:col-span-12 lg:grid lg:grid-cols-12`}
+          >
+            <div className="p-7 sm:p-9 lg:col-span-5 lg:pr-4">
+              <CardText id="band-privacy" title="Private by how it is built.">
+                <p>
+                  No tracking cookies and no stored IP addresses. Hosted data
+                  stays on Cloudflare; self-hosted data never leaves your own
+                  account.
+                </p>
+              </CardText>
+              <ul className="mt-6 grid gap-2.5 text-[14.5px] text-soft">
+                {PRIVACY_POINTS.map((point) => (
+                  <li className="flex gap-3" key={point}>
+                    <Check
+                      aria-hidden
+                      className="mt-[3px] size-4 shrink-0 text-up"
+                      strokeWidth={2.25}
+                    />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              <CardLinks link={{ label: 'Privacy policy', href: '/privacy' }} />
+            </div>
+            <div className="border-rule border-t p-5 sm:p-8 lg:col-span-7 lg:border-t-0 lg:border-l lg:p-9">
+              <PrivacyLedger />
+            </div>
+          </article>
         </div>
       </Container>
     </section>

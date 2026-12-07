@@ -1,9 +1,16 @@
 'use client';
 
-import { Github, Menu, X } from 'lucide-react';
+import { Github, Menu, Star, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Container, Logo } from './ui';
+import githubStars from '@/lib/github-stars.json';
 import { nav, site } from '@/lib/site';
+
+const STARS = githubStars.stars;
+const starsLabel = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+}).format(STARS);
 
 export function Nav() {
   const [open, setOpen] = useState(false);
@@ -57,12 +64,23 @@ export function Nav() {
         </nav>
         <div className="ml-auto hidden items-center gap-2 lg:flex">
           <a
-            aria-label="FlarePanel on GitHub"
-            className="grid size-9 place-items-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-paper"
+            aria-label={`Star FlarePanel on GitHub, ${STARS.toLocaleString('en-US')} stars`}
+            className="group inline-flex h-9 items-stretch overflow-hidden rounded-lg border border-rule-strong text-[13.5px] transition-colors duration-200 hover:border-faint"
             href={site.github}
             rel="noopener"
           >
-            <Github aria-hidden className="size-[18px]" />
+            <span className="flex items-center gap-2 pr-3 pl-2.5 text-soft transition-colors duration-200 group-hover:bg-raised group-hover:text-paper">
+              <Github aria-hidden className="size-4" strokeWidth={1.9} />
+              Star
+            </span>
+            <span className="flex items-center gap-1.5 border-rule-strong border-l px-2.5 text-paper tabular-nums transition-colors duration-200 group-hover:border-faint">
+              <Star
+                aria-hidden
+                className="size-3.5 text-muted transition-colors duration-200 group-hover:fill-ember group-hover:text-ember"
+                strokeWidth={2}
+              />
+              {starsLabel}
+            </span>
           </a>
           <span aria-hidden className="mx-2 h-5 w-px bg-rule" />
           <a
@@ -107,7 +125,13 @@ export function Nav() {
               href={site.github}
               rel="noopener"
             >
-              GitHub
+              <span className="flex items-center justify-between">
+                GitHub
+                <span className="inline-flex items-center gap-1.5 text-[15px] text-muted tabular-nums">
+                  <Star aria-hidden className="size-4" />
+                  {starsLabel}
+                </span>
+              </span>
             </a>
             <div className="mt-3 grid grid-cols-2 gap-2 border-rule border-t pt-4">
               <a

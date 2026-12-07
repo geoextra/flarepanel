@@ -5,7 +5,7 @@ import { Footer } from '@/components/footer';
 import { JsonLd } from '@/components/json-ld';
 import { Nav } from '@/components/nav';
 import { Container } from '@/components/ui';
-import { POSTS } from '@/lib/blog';
+import { POSTS, postCover } from '@/lib/blog';
 import { breadcrumbs, ORGANIZATION_ID, pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 
@@ -16,6 +16,31 @@ export const metadata: Metadata = pageMetadata({
   path: '/blog',
   alternateTypes: { 'application/rss+xml': '/blog/rss.xml' },
 });
+
+/** A post's cover: WebP for the page, sized so the layout never shifts. */
+function Cover({
+  slug,
+  priority = false,
+}: {
+  slug: string;
+  priority?: boolean;
+}) {
+  const cover = postCover(slug);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-rule bg-panel">
+      <img
+        alt=""
+        className="aspect-[1200/630] w-full object-cover transition-transform duration-500 ease-out-expo group-hover:scale-[1.02]"
+        decoding="async"
+        fetchPriority={priority ? 'high' : undefined}
+        height={cover.height}
+        loading={priority ? 'eager' : 'lazy'}
+        src={cover.webp}
+        width={cover.width}
+      />
+    </div>
+  );
+}
 
 export default function BlogIndex() {
   const [latest, ...rest] = POSTS;
@@ -42,21 +67,20 @@ export default function BlogIndex() {
 
           {latest ? (
             <Link
-              className="group mt-14 grid gap-6 rounded-[18px] border border-rule bg-panel p-6 transition-colors hover:border-rule-strong sm:p-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14"
+              className="group mt-14 grid items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14"
               href={`/blog/${latest.meta.slug}`}
             >
+              <Cover priority slug={latest.meta.slug} />
               <div>
                 <PostMetaLine date={latest.meta.date} tags={latest.meta.tags} />
-                <h2 className="display mt-4 max-w-[22ch] text-[30px] sm:text-[40px]">
+                <h2 className="display mt-4 max-w-[22ch] text-[30px] transition-colors group-hover:text-soft sm:text-[40px]">
                   {latest.meta.title}
                 </h2>
-              </div>
-              <div className="flex flex-col justify-end gap-5">
-                <p className="text-[16px] text-muted leading-[1.6]">
+                <p className="mt-4 max-w-[56ch] text-[16px] text-muted leading-[1.6]">
                   {latest.meta.description}
                 </p>
-                <span className="text-[15px] text-ember">
-                  Read the post{' '}
+                <span className="mt-6 inline-flex items-center gap-1.5 text-[15px] text-paper underline decoration-rule-strong underline-offset-[0.3em] transition-colors group-hover:decoration-ember">
+                  Read the post
                   <span className="inline-block transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
@@ -65,26 +89,23 @@ export default function BlogIndex() {
             </Link>
           ) : null}
 
-          <ul className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="mt-16 grid gap-x-6 gap-y-12 border-rule border-t pt-12 md:grid-cols-2 xl:grid-cols-3">
             {rest.map(({ meta }) => (
               <li key={meta.slug}>
                 <Link
-                  className="group flex h-full flex-col rounded-[18px] border border-rule p-6 transition-colors hover:border-rule-strong hover:bg-panel sm:p-8"
+                  className="group flex h-full flex-col"
                   href={`/blog/${meta.slug}`}
                 >
-                  <PostMetaLine date={meta.date} tags={meta.tags} />
-                  <h2 className="mt-4 font-semibold text-[22px] text-paper leading-[1.25] tracking-[-0.02em]">
+                  <Cover slug={meta.slug} />
+                  <div className="mt-5">
+                    <PostMetaLine date={meta.date} tags={meta.tags} />
+                  </div>
+                  <h2 className="mt-3 font-semibold text-[20px] text-paper leading-[1.3] tracking-[-0.02em] transition-colors group-hover:text-soft">
                     {meta.title}
                   </h2>
-                  <p className="mt-3 text-[15px] text-muted leading-[1.6]">
+                  <p className="mt-2.5 line-clamp-3 text-[15px] text-muted leading-[1.6]">
                     {meta.description}
                   </p>
-                  <span className="mt-auto pt-6 text-[14px] text-ember">
-                    Read{' '}
-                    <span className="inline-block transition-transform group-hover:translate-x-0.5">
-                      →
-                    </span>
-                  </span>
                 </Link>
               </li>
             ))}
@@ -105,6 +126,7 @@ export default function BlogIndex() {
             headline: meta.title,
             url: `${site.url}/blog/${meta.slug}`,
             datePublished: meta.date,
+            image: `${site.url}${postCover(meta.slug).jpg}`,
           })),
         }}
       />

@@ -3,11 +3,13 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'analytics-mcp-server',
+  coverTitle: 'Ask your analytics from Claude',
   title:
     'Analytics with an MCP server: ask Claude or Cursor about your traffic',
   description:
     'FlarePanel has an MCP server, so Claude, Cursor, Windsurf, VS Code and Raycast can read your analytics: traffic, pages, funnels, retention, Search Console and AI crawler hits. Here is how to connect it in two minutes.',
   date: '2026-11-29',
+  updated: '2026-12-07',
   author: 'FlarePanel team',
   tags: ['Guides'],
   faq: [

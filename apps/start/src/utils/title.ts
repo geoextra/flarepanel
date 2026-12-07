@@ -63,6 +63,7 @@ export const PAGE_TITLES = {
   SESSIONS: 'Sessions',
   PAGES: 'Pages',
   BOTS: 'Bots & AI crawlers',
+  WEB_VITALS: 'Web Vitals',
   REPORTS: 'Reports',
   NOTIFICATIONS: 'Notifications',
   SETTINGS: 'Settings',

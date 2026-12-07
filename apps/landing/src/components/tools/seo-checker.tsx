@@ -1,7 +1,12 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
+import {
+  LighthousePanel,
+  type LighthouseState,
+  type PageSpeed,
+} from './lighthouse-panel';
 import { TOOLS_API } from './tool-page';
 import { site } from '@/lib/site';
 
@@ -30,6 +35,16 @@ interface Audit {
     redirects: number;
     words: number;
   };
+  sitePages: {
+    url: string;
+    status: number | null;
+    title: string | null;
+    description: string | null;
+    h1Count: number;
+    noindex: boolean;
+  }[];
+  brokenLinks: { url: string; internal: boolean; status: number | null }[];
+  linksTested: number;
 }
 
 const STATUS: Record<Status, { label: string; dot: string }> = {
@@ -66,18 +81,47 @@ export function SeoChecker() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [issuesOnly, setIssuesOnly] = useState(true);
+  const [lh, setLh] = useState<LighthouseState | null>(null);
 
-  async function run(event?: FormEvent) {
+  async function runLighthouse(address: string) {
+    setLh({ state: 'loading' });
+    try {
+      const response = await fetch(
+        `${TOOLS_API}/tools/pagespeed?url=${encodeURIComponent(address)}`
+      );
+      const body = (await response.json()) as PageSpeed & { error?: string };
+      setLh(
+        response.ok
+          ? { state: 'done', result: body }
+          : {
+              state: 'error',
+              error:
+                response.status === 429
+                  ? 'Too many browser tests. Try again in a minute.'
+                  : (body.error ?? 'The browser test did not finish.'),
+            }
+      );
+    } catch {
+      setLh({
+        state: 'error',
+        error: 'Could not reach the browser test. Try again.',
+      });
+    }
+  }
+
+  async function run(event?: FormEvent, preset?: string) {
     event?.preventDefault();
-    if (!url.trim()) {
+    const address = (preset ?? url).trim();
+    if (!address) {
       setError('Enter a page address, such as example.com');
       return;
     }
     setLoading(true);
     setError(null);
+    setLh(null);
     try {
       const response = await fetch(
-        `${TOOLS_API}/tools/seo-audit?url=${encodeURIComponent(url.trim())}`
+        `${TOOLS_API}/tools/seo-audit?url=${encodeURIComponent(address)}`
       );
       const body = (await response.json()) as Audit & { error?: string };
       if (!response.ok) {
@@ -90,12 +134,24 @@ export function SeoChecker() {
         return;
       }
       setResult(body);
+      // The slow real-browser test fills in its own section when ready.
+      runLighthouse(body.finalUrl);
     } catch {
       setError('Could not reach the checker. Try again.');
     } finally {
       setLoading(false);
     }
   }
+
+  // A link such as /tools/seo-checker?url=example.com (from a score badge)
+  // fills in the address and runs the check.
+  useEffect(() => {
+    const preset = new URLSearchParams(window.location.search).get('url');
+    if (preset) {
+      setUrl(preset);
+      run(undefined, preset);
+    }
+  }, []);
 
   const counts = result
     ? {
@@ -127,7 +183,7 @@ export function SeoChecker() {
           disabled={loading}
           type="submit"
         >
-          {loading ? 'Checking… (up to 15 s)' : 'Check page'}
+          {loading ? 'Checking… (up to 30 s)' : 'Check page'}
         </button>
       </form>
 
@@ -195,6 +251,8 @@ export function SeoChecker() {
                 </ul>
               </div>
             </div>
+
+            {lh ? <LighthousePanel lh={lh} /> : null}
 
             <label className="flex w-fit cursor-pointer items-center gap-2 text-[14.5px] text-muted">
               <input
@@ -274,11 +332,103 @@ export function SeoChecker() {
               );
             })}
 
+            {result.sitePages.length ? (
+              <section
+                aria-labelledby="seo-pages-title"
+                className="overflow-hidden rounded-2xl border border-rule bg-panel"
+              >
+                <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-rule border-b px-5 py-3">
+                  <h2
+                    className="font-semibold text-[16px] text-paper"
+                    id="seo-pages-title"
+                  >
+                    Pages sampled from the sitemap
+                  </h2>
+                  <p className="text-[13px] text-faint">
+                    {result.sitePages.length} pages · {result.linksTested} links
+                    tested on this page
+                  </p>
+                </header>
+                <ul>
+                  {result.sitePages.map((p) => {
+                    const ok = p.status !== null && p.status < 400;
+                    const gaps = ok
+                      ? [
+                          p.title ? '' : 'no title',
+                          p.description ? '' : 'no description',
+                          p.h1Count ? '' : 'no H1',
+                          p.noindex ? 'noindex' : '',
+                        ].filter(Boolean)
+                      : [p.status === null ? 'no answer' : `HTTP ${p.status}`];
+                    return (
+                      <li
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-rule border-t px-5 py-2.5 first:border-t-0"
+                        key={p.url}
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate font-mono text-[13.5px] text-paper">
+                            {new URL(p.url).pathname}
+                          </div>
+                          <div className="truncate text-[13px] text-faint">
+                            {p.title ?? '—'}
+                          </div>
+                        </div>
+                        <span className="flex items-center gap-2 text-[13px] text-muted">
+                          <span
+                            aria-hidden
+                            className={`size-2 rounded-full ${
+                              ok
+                                ? gaps.length
+                                  ? 'bg-spark'
+                                  : 'bg-up'
+                                : 'bg-crimson'
+                            }`}
+                          />
+                          {gaps.length ? gaps.join(', ') : 'OK'}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {result.brokenLinks.length ? (
+                  <div className="border-rule border-t px-5 py-3">
+                    <h3 className="font-medium text-[14.5px] text-paper">
+                      Broken links on this page
+                    </h3>
+                    <ul className="mt-1.5 grid gap-1">
+                      {result.brokenLinks.map((l) => (
+                        <li
+                          className="flex justify-between gap-4 font-mono text-[13px] text-muted"
+                          key={l.url}
+                        >
+                          <span className="truncate">{l.url}</span>
+                          <span className="shrink-0 text-crimson">
+                            {l.status ?? 'no answer'}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
+
             {issuesOnly && !counts.fail && !counts.warn ? (
               <p className="rounded-xl border border-rule bg-panel px-5 py-4 text-[15px] text-muted">
                 Nothing to fix. Untick the box above to see every check.
               </p>
             ) : null}
+
+            <p className="text-[14.5px] text-muted">
+              Proud of the score?{' '}
+              <a
+                className="text-ember underline underline-offset-2"
+                href={`/tools/seo-badge?url=${encodeURIComponent(result.finalUrl)}`}
+              >
+                Get a badge for your README or footer
+              </a>{' '}
+              that shows it and updates daily.
+            </p>
 
             <a
               className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-chart-ember/40 bg-panel p-6 transition-colors hover:border-chart-ember"

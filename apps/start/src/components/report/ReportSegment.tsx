@@ -59,6 +59,7 @@ export function ReportSegment({
     property_max: TrendingUpIcon,
     property_min: TrendingDownIcon,
     property_p50: GaugeIcon,
+    property_p75: GaugeIcon,
     property_p95: GaugeIcon,
     property_p99: GaugeIcon,
   };

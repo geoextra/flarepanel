@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PostMetaLine } from '@/components/blog/post-meta';
+import { PostVideo } from '@/components/blog/post-video';
 import { Footer } from '@/components/footer';
 import { JsonLd } from '@/components/json-ld';
 import { Nav } from '@/components/nav';
 import { Container, EarlyAccessButton } from '@/components/ui';
-import { getPost, POSTS } from '@/lib/blog';
+import { getPost, POSTS, postCover } from '@/lib/blog';
 import { BLOG_SEO } from '@/lib/blog-seo';
+import { POST_VIDEOS, postVideoThumb } from '@/lib/blog-videos';
 import { breadcrumbs, ORGANIZATION_ID, WEBSITE_ID } from '@/lib/seo';
 import { site } from '@/lib/site';
 
@@ -31,6 +33,7 @@ export async function generateMetadata({
   const seo = BLOG_SEO[meta.slug];
   const title = seo?.title ?? meta.title;
   const description = seo?.description ?? meta.description;
+  const cover = postCover(meta.slug);
   return {
     // Search results show about 60 characters: add the brand only if it fits.
     title: {
@@ -46,19 +49,30 @@ export async function generateMetadata({
       type: 'article',
       url: `${site.url}/blog/${meta.slug}`,
       siteName: site.name,
+      locale: 'en_US',
       title: meta.title,
       description,
       publishedTime: meta.date,
-      authors: [meta.author],
-      tags: seo?.keywords,
-      images: [{ url: '/og.png', width: 1200, height: 630 }],
+      modifiedTime: meta.updated ?? meta.date,
+      authors: [`${site.url}/about`],
+      section: meta.tags[0],
+      tags: [...meta.tags, ...(seo?.keywords ?? [])],
+      images: [
+        {
+          url: cover.jpg,
+          width: cover.width,
+          height: cover.height,
+          alt: meta.title,
+          type: 'image/jpeg',
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       site: '@FlarePanel',
       title: meta.title,
       description,
-      images: ['/og.png'],
+      images: [{ url: cover.jpg, alt: meta.title }],
     },
   };
 }
@@ -75,15 +89,38 @@ export default async function BlogPost({
   }
   const { meta, Body } = post;
   const others = POSTS.filter((p) => p.meta.slug !== slug).slice(0, 2);
+  const cover = postCover(meta.slug);
+  const video = POST_VIDEOS[meta.slug];
+  const videoLd = video
+    ? {
+        '@type': 'VideoObject',
+        name: video.title,
+        description: video.description,
+        thumbnailUrl: `${site.url}${postVideoThumb(meta.slug).jpg}`,
+        uploadDate: video.uploadDate,
+        duration: video.duration,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${video.youtubeId}`,
+        url: `https://www.youtube.com/watch?v=${video.youtubeId}`,
+        inLanguage: 'en',
+        transcript: video.transcript.join(' '),
+        publisher: { '@id': ORGANIZATION_ID },
+      }
+    : undefined;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: meta.title,
     description: meta.description,
     datePublished: meta.date,
-    dateModified: meta.date,
+    dateModified: meta.updated ?? meta.date,
+    articleSection: meta.tags[0],
     keywords: BLOG_SEO[meta.slug]?.keywords.join(', '),
-    image: `${site.url}/og.png`,
+    image: {
+      '@type': 'ImageObject',
+      url: `${site.url}${cover.jpg}`,
+      width: cover.width,
+      height: cover.height,
+    },
     inLanguage: 'en',
     author: {
       '@type': 'Organization',
@@ -93,6 +130,7 @@ export default async function BlogPost({
     publisher: { '@id': ORGANIZATION_ID },
     isPartOf: { '@id': WEBSITE_ID },
     mainEntityOfPage: `${site.url}/blog/${meta.slug}`,
+    ...(videoLd ? { video: videoLd } : {}),
   };
   const crumbs = breadcrumbs([
     ['Blog', '/blog'],
@@ -130,6 +168,7 @@ export default async function BlogPost({
                 {meta.author}
               </Link>
             </p>
+            {video ? <PostVideo slug={meta.slug} video={video} /> : null}
             <div className="legal-body blog-body mt-10">
               <Body />
             </div>

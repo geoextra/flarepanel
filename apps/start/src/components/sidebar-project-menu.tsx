@@ -7,6 +7,7 @@ import {
   ChartLineIcon,
   CogIcon,
   GanttChartIcon,
+  GaugeIcon,
   Globe2Icon,
   GridIcon,
   LayersIcon,
@@ -61,6 +62,7 @@ export default function SidebarProjectMenu({
       <SidebarLink href={'/pages'} icon={LayersIcon} label="Pages" />
       <SidebarLink href={'/seo'} icon={SearchIcon} label="SEO" />
       <SidebarLink href={'/bots'} icon={RadarIcon} label="Bots & AI crawlers" />
+      <SidebarLink href={'/web-vitals'} icon={GaugeIcon} label="Web Vitals" />
       <SidebarLink href={'/realtime'} icon={Globe2Icon} label="Realtime" />
       <SidebarLink href={'/events'} icon={GanttChartIcon} label="Events" />
       <SidebarLink href={'/sessions'} icon={UsersIcon} label="Sessions" />

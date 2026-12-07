@@ -7,9 +7,8 @@ const COLUMNS = [
   {
     title: 'Product',
     links: [
-      { label: 'Features', href: '/#features' },
+      { label: 'Features', href: '/features' },
       { label: 'Pricing', href: '/pricing' },
-      { label: 'Live demo', href: site.demo },
       { label: 'Compare', href: '/compare' },
       { label: 'Hosted or self-hosted', href: '/#run' },
       { label: 'How it works', href: '/#how-it-works' },
@@ -147,7 +146,7 @@ export function Footer() {
           </a>
         </span>
         <span>Served from Cloudflare Workers</span>
-        <p className="w-full text-[12px] text-faint/80">
+        <p className="w-full text-[12px] text-faint">
           Cloudflare, the Cloudflare logo, Cloudflare Workers, Durable Objects,
           R2, D1 and Queues, and their product icons are trademarks and/or
           registered trademarks of Cloudflare, Inc. in the United States and

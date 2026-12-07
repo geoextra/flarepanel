@@ -3,10 +3,12 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'openpanel-alternative-cloudflare',
+  coverTitle: 'OpenPanel, on Cloudflare',
   title: 'An OpenPanel alternative that runs natively on Cloudflare',
   description:
     'FlarePanel is an open-source fork of OpenPanel rebuilt for Cloudflare: Workers, D1, Durable Objects and R2 instead of ClickHouse, Postgres and Redis. Funnels, retention, profiles, session replay and an MCP server, with no database servers to run.',
   date: '2026-11-29',
+  updated: '2026-12-07',
   author: 'FlarePanel team',
   tags: ['Engineering', 'Guides'],
   faq: [

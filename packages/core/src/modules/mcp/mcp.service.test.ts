@@ -126,11 +126,12 @@ beforeEach(() => {
 });
 
 describe('handleStatelessMcpRequest — auth', () => {
-  it('401s a request with no token, without ever reaching the MCP server', async () => {
+  it('401s a token-less tools/call, without ever reaching the MCP server', async () => {
     const res = await post(undefined, {
       jsonrpc: '2.0',
       id: 1,
-      method: 'tools/list',
+      method: 'tools/call',
+      params: { name: 'list_projects', arguments: {} },
     });
 
     expect(res).toEqual({
@@ -138,6 +139,93 @@ describe('handleStatelessMcpRequest — auth', () => {
       body: { error: 'Missing authentication token' },
     });
     expect(mockGetClientByIdCached).not.toHaveBeenCalled();
+    expect(mockFindUnique).not.toHaveBeenCalled();
+  });
+
+  for (const method of ['resources/list', 'prompts/list', 'tools/unknown']) {
+    it(`401s a token-less ${method}`, async () => {
+      const res = await post(undefined, { jsonrpc: '2.0', id: 1, method });
+      expect(res.status).toBe(401);
+    });
+  }
+
+  it('401s a token-less invalid body instead of describing it', async () => {
+    const res = await post(undefined, { jsonrpc: '2.0', id: 9 });
+    expect(res.status).toBe(401);
+  });
+
+  it('answers a token-less initialize, so directories can check the server', async () => {
+    const res = await post(undefined, {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: '2024-11-05',
+        capabilities: {},
+        clientInfo: { name: 'directory-check', version: '0' },
+      },
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      id: 1,
+      result: { serverInfo: { name: 'FlarePanel', version: '1.0.0' } },
+    });
+    expect(mockGetClientByIdCached).not.toHaveBeenCalled();
+  });
+
+  it('lists every tool without a token, and touches no data', async () => {
+    const res = await post(undefined, {
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'tools/list',
+    });
+
+    expect(res.status).toBe(200);
+    const names = (
+      res.body as { result: { tools: { name: string }[] } }
+    ).result.tools.map((tool) => tool.name);
+    expect(names).toContain('list_projects');
+    expect(names.length).toBeGreaterThan(20);
+    expect(mockGetClientByIdCached).not.toHaveBeenCalled();
+    expect(mockFindUnique).not.toHaveBeenCalled();
+  });
+
+  it('answers a token-less ping and accepts a token-less notification', async () => {
+    const ping = await post(undefined, {
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'ping',
+    });
+    expect(ping).toEqual({
+      status: 200,
+      body: { jsonrpc: '2.0', id: 3, result: {} },
+    });
+    const note = await post(undefined, {
+      jsonrpc: '2.0',
+      method: 'notifications/initialized',
+    });
+    expect(note).toEqual({ status: 202, body: null });
+  });
+
+  it('401s even the handshake when a token is present but wrong', async () => {
+    mockVerifyPassword.mockResolvedValue(false);
+    const res = await post(VALID_TOKEN, {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: '2024-11-05',
+        capabilities: {},
+        clientInfo: { name: 'x', version: '0' },
+      },
+    });
+    expect(res.status).toBe(401);
+  });
+
+  it('401s the handshake with an empty token', async () => {
+    const res = await post('', { jsonrpc: '2.0', id: 1, method: 'tools/list' });
+    expect(res.status).toBe(401);
   });
 
   it('401s a request with a wrong secret', async () => {

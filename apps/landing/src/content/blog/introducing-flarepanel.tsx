@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'introducing-flarepanel',
+  coverTitle: 'Introducing FlarePanel',
   title:
     'Introducing FlarePanel, open-source analytics that runs on Cloudflare',
   description:
