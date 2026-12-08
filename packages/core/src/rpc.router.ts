@@ -21,6 +21,7 @@ import { healthRouter } from './modules/health/health.rpc';
 import { importRouter } from './modules/import/import.rpc';
 import { insightRouter } from './modules/insight/insight.rpc';
 import { integrationRouter } from './modules/integration/integration.rpc';
+import { mcpOauthRouter } from './modules/mcp/mcp.rpc';
 import { notificationRouter } from './modules/notification/notification.rpc';
 import { onboardingRouter } from './modules/onboarding/onboarding.rpc';
 import { organizationRouter } from './modules/organization/organization.rpc';
@@ -72,6 +73,7 @@ export const appRouter = createTRPCRouter({
   report: reportRouter,
   dashboard: dashboardRouter,
   widget: widgetRouter,
+  mcpOauth: mcpOauthRouter,
 });
 
 export type AppRouter = typeof appRouter;

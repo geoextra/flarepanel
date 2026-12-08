@@ -31,6 +31,12 @@ export const site = {
    * private; a sample-data demo will replace it.
    */
   demo: 'https://dashboard.flarepanel.dev/share/overview/IZWMRR',
+  /**
+   * The public live demo: the dashboard's shared overview of the synthetic
+   * Acme data (https://dashboard.flarepanel.dev/share/overview/<id>). Every
+   * "Live demo" link stays hidden while this is empty.
+   */
+  liveDemo: 'https://dashboard.flarepanel.dev/share/overview/kHeVH0' as string,
   description:
     'Open-source web and product analytics that runs entirely on Cloudflare. Realtime dashboards, session replay, funnels and an AI analyst, with no servers to run.',
 } as const;
@@ -38,6 +44,7 @@ export const site = {
 export const nav = [
   { label: 'Product', href: '/#product' },
   { label: 'Features', href: '/features' },
+  ...(site.liveDemo ? [{ label: 'Live demo', href: site.liveDemo }] : []),
   { label: 'Pricing', href: '/pricing' },
   { label: 'Compare', href: '/compare' },
   { label: 'Docs', href: site.docs },

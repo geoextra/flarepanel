@@ -1,0 +1,42 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Live traffic for the public demo on flarepanel.dev: every 10 minutes it
+  // rebuilds the synthetic Acme world (packages/seed/src/demo) and sends the
+  // last 10 minutes of its events to the public ingest API, as browsers
+  // would. Hosted only; it has no routes and no bindings.
+  //
+  // Secrets (never in this file), one write client per demo project:
+  //   bunx wrangler secret put SHOP_CLIENT_ID      # and SHOP_CLIENT_SECRET
+  //   bunx wrangler secret put SAAS_CLIENT_ID      # and SAAS_CLIENT_SECRET
+  // A project without both is skipped.
+  //
+  // Volume (packages/seed/src/demo/config.ts): about 4,000 events and
+  // identifies a day, one /track request each (~120,000 a month, sent at
+  // most 5 a second). 144 runs a day; each rebuilds up to 273 days of the
+  // world, measured at 0.3 s (60 days) to 3 s (273 days) of CPU in Bun, so at
+  // most ~13M CPU-ms a month. Inside the Workers Paid plan's included usage
+  // (10M requests, 30M CPU-ms), shared with the API.
+  "account_id": "cb2d46c65b7c8fe69cb77e78b36d3c9e",
+  "name": "flarepanel-demo-traffic",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  // Every 10 minutes. Events more than 15 minutes old do not open sessions
+  // at ingest, so the window must stay well under that: an hourly run would
+  // send most of its hour as session-less back-dated events.
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "limits": { "cpu_ms": 30000 },
+  "vars": {
+    "API_URL": "https://api.flarepanel.dev",
+    // The first day of the demo's history (UTC), as passed to
+    // `bun run demo:backfill --start`. Must not change once live: it anchors
+    // the synthetic world, so a new value means different visitors.
+    "DEMO_START": "2026-10-08",
+    // The first moment this Worker sends, and the backfill's --until. Empty
+    // means the Worker does nothing.
+    "DEMO_LIVE_FROM": "2026-12-07T18:10:00Z"
+  },
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
+}

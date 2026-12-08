@@ -233,3 +233,5 @@ docs/roadmap/
 # One-click deploy bundle (scripts/build-cloudflare-deploy.ts)
 /.cloudflare-deploy
 .indexnow/
+# The public demo's history files (bun run demo:backfill)
+demo-*.csv.gz

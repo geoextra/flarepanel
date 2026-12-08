@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { ExternalLinkIcon, PlusIcon } from 'lucide-react';
 import type React from 'react';
@@ -34,6 +35,32 @@ interface AiClient {
   configFile?: string;
   language: 'json' | 'bash';
   snippet: (mcpUrl: string) => string;
+}
+
+/** One-click installs. Both tools then run the MCP sign-in themselves. */
+function installLinks(mcpEndpoint: string) {
+  const cursorConfig = btoa(JSON.stringify({ url: mcpEndpoint }));
+  return {
+    cursor: `cursor://anysphere.cursor-deeplink/mcp/install?name=flarepanel&config=${encodeURIComponent(cursorConfig)}`,
+    vscode: `vscode:mcp/install?${encodeURIComponent(
+      JSON.stringify({ name: 'flarepanel', type: 'http', url: mcpEndpoint })
+    )}`,
+  };
+}
+
+/** Sign-in exists when the API publishes its OAuth metadata (AUTH_SECRET set). */
+function useSignInAvailable(apiUrl: string) {
+  return useQuery({
+    queryKey: ['mcp-oauth-metadata', apiUrl],
+    queryFn: async () => {
+      const res = await fetch(
+        `${apiUrl}/.well-known/oauth-authorization-server`
+      );
+      return res.ok;
+    },
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: false,
+  });
 }
 
 const buildClients = (mcpEndpoint: string): AiClient[] => {
@@ -198,6 +225,8 @@ function Component() {
   const { apiUrl } = useAppContext();
   const mcpEndpoint = `${apiUrl}/mcp`;
   const clients = buildClients(mcpEndpoint);
+  const signIn = useSignInAvailable(apiUrl);
+  const links = installLinks(mcpEndpoint);
 
   return (
     <div className="col gap-6">
@@ -211,6 +240,52 @@ function Component() {
           and delete dashboards and reports, so keep its token private.
         </p>
       </div>
+
+      {signIn.data && (
+        <div className="col gap-4 rounded-lg border p-4">
+          <div className="col gap-1">
+            <div className="font-medium">Sign in from your AI tool</div>
+            <p className="text-muted-foreground text-sm">
+              No token needed. Add the address below to Claude, ChatGPT, Cursor
+              or VS Code; the tool opens FlarePanel in your browser, and you
+              choose the project and access. Each connection shows up under
+              Clients as <strong>MCP: tool name</strong>, where you can delete
+              it.
+            </p>
+          </div>
+          <CopyInput label="Server address" value={mcpEndpoint} />
+          <div className="row flex-wrap gap-2">
+            <a
+              className={cn(buttonVariants({ variant: 'outline' }))}
+              href={links.cursor}
+            >
+              <BrandLogo className="mr-2 size-4" id="cursor" />
+              Add to Cursor
+            </a>
+            <a
+              className={cn(buttonVariants({ variant: 'outline' }))}
+              href={links.vscode}
+            >
+              <BrandLogo className="mr-2 size-4" id="vscode" />
+              Add to VS Code
+            </a>
+          </div>
+          <p className="text-muted-foreground text-xs">
+            Claude: Settings → Connectors → Add custom connector. ChatGPT: add a
+            connector in developer mode and choose OAuth. Claude Code: run{' '}
+            <code>
+              claude mcp add --transport http flarepanel {mcpEndpoint}
+            </code>
+            , then <code>/mcp</code> to sign in.
+          </p>
+        </div>
+      )}
+
+      {signIn.data && (
+        <div className="font-medium text-muted-foreground text-sm">
+          Or use a token, for tools without sign-in and for scripts:
+        </div>
+      )}
 
       <Step number={1}>
         <div className="col gap-2">

@@ -10,6 +10,7 @@ import { OverviewInterval } from '@/components/overview/overview-interval';
 import { OverviewRange } from '@/components/overview/overview-range';
 import { useOverviewOptions } from '@/components/overview/useOverviewOptions';
 import { ReportChart } from '@/components/report-chart';
+import { DemoShareBanner } from '@/components/share/demo-share-banner';
 import { useTRPC } from '@/integrations/trpc/react';
 
 const shareSearchSchema = z.object({
@@ -103,6 +104,7 @@ function RouteComponent() {
 
   return (
     <div>
+      <DemoShareBanner shareId={shareId} />
       {isHeaderVisible && (
         <div className="mx-auto max-w-7xl">
           <LoginNavbar className="relative p-4" />

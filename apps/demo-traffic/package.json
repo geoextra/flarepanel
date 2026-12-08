@@ -1,0 +1,23 @@
+{
+  "name": "@flarepanel/demo-traffic",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@flarepanel/seed": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261121.1",
+    "@flarepanel/tsconfig": "workspace:*",
+    "bun-types": "1.4.4",
+    "typescript": "catalog:",
+    "wrangler": "4.168.0"
+  }
+}

@@ -14,7 +14,10 @@
     "API_URL": "https://api.flarepanel.dev",
     "DASHBOARD_URL": "https://dashboard.flarepanel.dev",
     "NODE_ENV": "production",
-    "APP_VERSION": "1.0.0"
+    "APP_VERSION": "1.0.0",
+    // Public shares that show the synthetic live demo (comma-separated ids):
+    // they get a "sample data" banner. Empty: no banner anywhere.
+    "DEMO_SHARE_IDS": "kHeVH0"
   },
   "observability": {
     "logs": {

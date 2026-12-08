@@ -16,6 +16,7 @@ import {
   ReportItemReadOnly,
   ReportItemSkeleton,
 } from '@/components/report/report-item';
+import { DemoShareBanner } from '@/components/share/demo-share-banner';
 import { useTRPC } from '@/integrations/trpc/react';
 
 const shareSearchSchema = z.object({
@@ -117,6 +118,7 @@ function RouteComponent() {
 
   return (
     <div>
+      <DemoShareBanner shareId={shareId} />
       {isHeaderVisible && (
         <div className="mx-auto max-w-7xl">
           <LoginNavbar className="relative p-4" />

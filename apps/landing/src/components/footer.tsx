@@ -8,6 +8,7 @@ const COLUMNS = [
     title: 'Product',
     links: [
       { label: 'Features', href: '/features' },
+      ...(site.liveDemo ? [{ label: 'Live demo', href: site.liveDemo }] : []),
       { label: 'Pricing', href: '/pricing' },
       { label: 'Compare', href: '/compare' },
       { label: 'Hosted or self-hosted', href: '/#run' },

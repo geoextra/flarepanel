@@ -7,6 +7,8 @@ export interface ConfigResonse {
   isSelfHosted: boolean;
   isMaintenance: boolean;
   isDemo: boolean;
+  /** Public shares that show the synthetic demo data (DEMO_SHARE_IDS). */
+  demoShareIds: string[];
 }
 // Nothing sensitive here, its client environment variables which is good for debugging
 export const Route = createFileRoute('/api/config')({

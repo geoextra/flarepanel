@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { HeroStage } from './product/hero-stage';
-import { Container, StartFreeButton } from './ui';
+import { Container, LiveDemoLink, StartFreeButton } from './ui';
 
 const TERMS = ['3,000 free events a month', 'No card', 'Open source'];
 
@@ -42,6 +42,7 @@ export function Hero() {
                 </li>
               ))}
             </ul>
+            <LiveDemoLink className="mt-3" />
           </div>
         </div>
       </Container>

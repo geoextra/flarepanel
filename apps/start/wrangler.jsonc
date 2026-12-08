@@ -17,7 +17,10 @@
     // Self-hosted branding and no billing pages, as the API.
     "SELF_HOSTED": "true",
     "NODE_ENV": "production",
-    "APP_VERSION": "1.0.0"
+    "APP_VERSION": "1.0.0",
+    // Optional: ids of public shares (comma-separated) that show made-up demo
+    // data; they get a "sample data" banner.
+    "DEMO_SHARE_IDS": ""
   },
   "observability": {
     "logs": {

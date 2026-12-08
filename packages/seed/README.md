@@ -24,6 +24,17 @@ bun run send identify usr_123 --project acme-saas --email a@b.co --prop plan=pro
 ids, client secrets, the product's MCP endpoint with a root-client token, and the funnels
 below), for agents and the e2e suite.
 
+## The public demo
+
+`src/demo/` drives the live demo on flarepanel.dev (Acme Shop and Acme SaaS, synthetic
+only): `walk.ts` replays the archetypes from a fixed start day, so the same settings
+always give the same visitors and sessions. `bun run demo:backfill --project shop
+--start <day> --until <time>` writes that history as an Umami CSV (`umami-csv.ts`,
+with optional `event_data` and `revenue` columns) for the dashboard's Umami import,
+which builds sessions; `/track` does not open sessions for events more than 15 minutes
+old. From `--until` on, `apps/demo-traffic` sends the same world's events live every 10
+minutes (`live.ts`).
+
 ## What the data is built to show
 
 | Project | Identity | Funnels (breakdowns) | Cohort-worthy behaviours |

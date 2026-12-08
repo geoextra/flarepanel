@@ -110,7 +110,7 @@ export function planDays(config: GenerateConfig): DayPlan[] {
   return plan;
 }
 
-function utmFor(campaign: Campaign): Record<string, string> {
+export function utmFor(campaign: Campaign): Record<string, string> {
   return {
     utm_source: campaign.source,
     utm_medium: campaign.medium,
@@ -119,7 +119,7 @@ function utmFor(campaign: Campaign): Record<string, string> {
 }
 
 /** Session start times within one UTC day, following the archetype's local-hour curve. */
-function sessionStarts(
+export function sessionStarts(
   rng: Rng,
   model: TrafficModel,
   archetype: Archetype,

@@ -60,7 +60,7 @@
     "test": "bun run test:core && bun run test:rest",
     "test:core": "bun run --filter @flarepanel/core test",
     "security:isolation": "cd packages/core && bun --preload ./test/preload.ts ../../scripts/security/tenant-isolation.ts --api http://localhost:8787 --origin http://localhost:3000 --report ../../security-isolation-report.md",
-    "test:rest": "bun run --filter @flarepanel/db test && bun run --filter @flarepanel/platform test && bun run --filter @flarepanel/api test && bun run --filter @flarepanel/seed test && bun run --filter @flarepanel/web test && bun run --filter start test && bun run --filter @flarepanel/release test && vitest run && bun test tooling/gates/conformance",
+    "test:rest": "bun run --filter @flarepanel/db test && bun run --filter @flarepanel/platform test && bun run --filter @flarepanel/api test && bun run --filter @flarepanel/seed test && bun run --filter @flarepanel/demo-traffic test && bun run --filter @flarepanel/web test && bun run --filter start test && bun run --filter @flarepanel/release test && vitest run && bun test tooling/gates/conformance",
     "gen:bots": "bun run --filter @flarepanel/core gen:bots",
     "gen:referrers": "bun run --filter @flarepanel/core gen:referrers",
     "dock:up": "docker compose up -d",

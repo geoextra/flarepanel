@@ -3,14 +3,54 @@
 showAskAi: false
 showFeedback: false
 title: MCP server for AI tools
-description: 'Connect Claude, Cursor and other AI tools to your FlarePanel data with the MCP server: create a token, add the server, and ask about your traffic.'
+description: 'Connect Claude, ChatGPT, Cursor and other AI tools to your FlarePanel data with the MCP server: sign in from the tool or add a token, then ask about your traffic.'
 ---
 
 # MCP server
 
 FlarePanel runs an [MCP](https://modelcontextprotocol.io) server, so AI tools such as Claude, Cursor, Windsurf, VS Code and Raycast can read your analytics and answer questions about them. Ask "which pages lost the most traffic this week?" in your AI tool and it calls FlarePanel for the numbers.
 
-## 1. Create a token
+There are two ways to connect: sign in from the AI tool, or paste a token. Both reach the same endpoint:
+
+```
+https://api.flarepanel.dev/mcp
+```
+
+## Sign in from your AI tool
+
+Tools that support MCP sign-in (OAuth) need only the address. They open FlarePanel in your browser, you pick a project and what the tool may do, and the tool connects. No token to copy.
+
+**One-click install**
+
+- <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=flarepanel&config=eyJ1cmwiOiJodHRwczovL2FwaS5mbGFyZXBhbmVsLmRldi9tY3AifQ%3D%3D">Add to Cursor</a>
+- <a href="vscode:mcp/install?%7B%22name%22%3A%22flarepanel%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapi.flarepanel.dev%2Fmcp%22%7D">Add to VS Code</a>
+
+The tool asks you to confirm, then shows a sign-in prompt for FlarePanel.
+
+**Claude** (claude.ai and the desktop app): open **Settings → Connectors → Add custom connector**, name it FlarePanel and paste the address. Then press **Connect**.
+
+**ChatGPT**: turn on developer mode in ChatGPT's settings, add a connector with this address, and choose OAuth as its authentication.
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http flarepanel https://api.flarepanel.dev/mcp
+```
+
+Then run `/mcp` in Claude Code and pick **Authenticate**.
+
+On the consent page you choose:
+
+- **This project, read only**: reads one project. It cannot change anything. Start with this one.
+- **Whole workspace**: reads every project in the workspace, and can also create, edit and delete dashboards and reports.
+
+Only workspace admins can allow a connection. Each one appears as an API client named **MCP: _tool name_** under **Project settings → Clients / API keys**; delete it to disconnect the tool.
+
+Sign-in works on FlarePanel Cloud and on self-hosted installs that set `AUTH_SECRET` and `DASHBOARD_URL`.
+
+## Or use a token
+
+For tools without MCP sign-in, or for scripts.
 
 1. In the dashboard, open **Project settings → MCP**.
 2. Press **Create MCP client** and pick a client type:
@@ -20,15 +60,7 @@ FlarePanel runs an [MCP](https://modelcontextprotocol.io) server, so AI tools su
 
 The token is `base64(clientId:clientSecret)`. Write-only clients, the kind your website uses to send events, cannot use MCP.
 
-## 2. Add the server to your AI tool
-
-The endpoint is:
-
-```
-https://api.flarepanel.dev/mcp
-```
-
-On a self-hosted install it is your own API address followed by `/mcp`. Send the token as an `Authorization: Bearer` header. Tools that cannot set headers can put it in the address instead: `https://api.flarepanel.dev/mcp?token=YOUR_TOKEN`.
+On a self-hosted install the endpoint is your own API address followed by `/mcp`. Send the token as an `Authorization: Bearer` header. Tools that cannot set headers can put it in the address instead: `https://api.flarepanel.dev/mcp?token=YOUR_TOKEN`.
 
 The dashboard's MCP tab has a ready snippet for each tool, with your endpoint filled in. Two examples:
 
@@ -70,15 +102,16 @@ Every client can read:
 
 Root clients can also create, edit, duplicate and delete dashboards and reports, and arrange their layout.
 
-## Keep the token safe
+## Keep access safe
 
 - Anyone with the token can read what the client can read. Use a **read** client unless your AI tool needs to edit dashboards.
-- To revoke a token, delete its client under **Project settings → Clients / API keys**. Requests with it stop working.
+- To revoke a token or a signed-in tool, delete its client under **Project settings → Clients / API keys**. Requests with it stop working.
+- The consent page names the tool and where it returns. Only allow a connection you started yourself.
 - A token in the address (`?token=`) can end up in logs and browser history. Prefer the header when your tool supports it.
 
 ## Without a token
 
-The server answers the MCP handshake (`initialize`, `ping`) and lists its tools (`tools/list`) without a token, so a client or a directory can check it before you add one. Every tool call needs a token, and a wrong token is refused on every request.
+The server answers the MCP handshake (`initialize`, `ping`) and lists its tools (`tools/list`) without a token, so a client or a directory can check it before you add one. Every tool call needs a token, and a wrong token is refused on every request. A refused request carries a `WWW-Authenticate` header that points tools at the sign-in ([OAuth metadata](https://api.flarepanel.dev/.well-known/oauth-protected-resource)).
 
 ## Directories
 

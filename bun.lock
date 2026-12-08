@@ -41,6 +41,20 @@
         "typescript": "catalog:",
       },
     },
+    "apps/demo-traffic": {
+      "name": "@flarepanel/demo-traffic",
+      "version": "0.0.1",
+      "dependencies": {
+        "@flarepanel/seed": "workspace:*",
+      },
+      "devDependencies": {
+        "@cloudflare/workers-types": "5.20261121.1",
+        "@flarepanel/tsconfig": "workspace:*",
+        "bun-types": "1.4.4",
+        "typescript": "catalog:",
+        "wrangler": "4.168.0",
+      },
+    },
     "apps/docs": {
       "name": "@flarepanel/docs",
       "version": "0.1.0",
@@ -1416,6 +1430,8 @@
     "@flarepanel/core": ["@flarepanel/core@workspace:packages/core"],
 
     "@flarepanel/db": ["@flarepanel/db@workspace:packages/db"],
+
+    "@flarepanel/demo-traffic": ["@flarepanel/demo-traffic@workspace:apps/demo-traffic"],
 
     "@flarepanel/docs": ["@flarepanel/docs@workspace:apps/docs"],
 
@@ -6546,6 +6562,8 @@
     "@flarepanel/core/bun-types": ["bun-types@1.4.4", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-yjrJh5oGX7mMPKGd19YXyIjmEuj4G4zNC30bs7PM9Az7NQ3ndF3j6hbeRdvJTRQEhJ/FYQwW0a2moweEi2hMxQ=="],
 
     "@flarepanel/db/bun-types": ["bun-types@1.4.4", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-yjrJh5oGX7mMPKGd19YXyIjmEuj4G4zNC30bs7PM9Az7NQ3ndF3j6hbeRdvJTRQEhJ/FYQwW0a2moweEi2hMxQ=="],
+
+    "@flarepanel/demo-traffic/bun-types": ["bun-types@1.4.4", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-yjrJh5oGX7mMPKGd19YXyIjmEuj4G4zNC30bs7PM9Az7NQ3ndF3j6hbeRdvJTRQEhJ/FYQwW0a2moweEi2hMxQ=="],
 
     "@flarepanel/email/react": ["react@19.2.3", "", {}, "sha512-Ku/hhYbVjOQnXDZFv2+RibmLFGwFdeeKHFcOTlrt7xplBnya5OGn/hIRDsqDiSUcfORsDC7MPxwork8jBwsIWA=="],
 

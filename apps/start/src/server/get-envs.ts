@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { createServerFn } from '@tanstack/react-start';
+import { parseDemoShareIds } from '@/utils/demo-share';
 
 export const getServerEnvs = createServerFn().handler(() => {
   const envs = {
@@ -8,6 +9,7 @@ export const getServerEnvs = createServerFn().handler(() => {
     isSelfHosted: process.env.SELF_HOSTED !== undefined,
     isMaintenance: process.env.MAINTENANCE === '1',
     isDemo: process.env.DEMO_USER_ID !== undefined,
+    demoShareIds: parseDemoShareIds(process.env.DEMO_SHARE_IDS),
   };
 
   return envs;

@@ -69,8 +69,49 @@ export const zUmamiRawEvent = z.object({
   li_fat_id: z.string().optional(),
   twclid: z.string().optional(),
   url_query: z.string().optional(),
+
+  // Not in Umami's own export; optional columns for files built elsewhere
+  // (FlarePanel's public demo writes its history this way). `event_data` is
+  // the event's properties as a JSON object, `revenue` the amount of a
+  // `revenue` event.
+  event_data: z.string().optional(),
+  revenue: z.string().optional(),
 });
 export type UmamiRawEvent = z.infer<typeof zUmamiRawEvent>;
+
+/**
+ * The `event_data` column: a JSON object of event properties. Anything else
+ * is ignored, and `__` keys are dropped: those are set by the server (bot
+ * verdicts, query, title) and must not come from a file.
+ */
+export function parseUmamiEventData(
+  raw: string | undefined
+): Record<string, unknown> {
+  if (!raw) {
+    return {};
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return {};
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    return {};
+  }
+  return Object.fromEntries(
+    Object.entries(parsed).filter(([key]) => !key.startsWith('__'))
+  );
+}
+
+/** The `revenue` column, as `/track` reads `__revenue`: a non-negative number. */
+export function parseUmamiRevenue(raw: string | undefined): number | undefined {
+  if (!raw) {
+    return undefined;
+  }
+  const amount = Number(raw);
+  return Number.isFinite(amount) && amount >= 0 ? amount : undefined;
+}
 
 export class UmamiProvider extends BaseImportProvider<UmamiRawEvent> {
   provider = 'umami';
@@ -297,7 +338,9 @@ export class UmamiProvider extends BaseImportProvider<UmamiRawEvent> {
     const brand = ''; // Not available in Umami CSV
     const model = ''; // Not available in Umami CSV
 
-    let properties: Record<string, any> = {};
+    let properties: Record<string, any> = parseUmamiEventData(
+      rawEvent.event_data
+    );
 
     if (query) {
       properties.__query = query;
@@ -348,9 +391,14 @@ export class UmamiProvider extends BaseImportProvider<UmamiRawEvent> {
       );
     }
 
+    const name =
+      rawEvent.event_type === 1 ? 'screen_view' : rawEvent.event_name;
+    const revenue =
+      name === 'revenue' ? parseUmamiRevenue(rawEvent.revenue) : undefined;
+
     return {
       id: rawEvent.event_id || randomUUID(),
-      name: rawEvent.event_type === 1 ? 'screen_view' : rawEvent.event_name,
+      name,
       device_id: deviceId,
       profile_id: profileId,
       project_id: projectId,
@@ -379,6 +427,7 @@ export class UmamiProvider extends BaseImportProvider<UmamiRawEvent> {
       sdk_name: this.provider,
       sdk_version: this.version,
       groups: [],
+      ...(revenue === undefined ? {} : { revenue }),
     };
   }
 

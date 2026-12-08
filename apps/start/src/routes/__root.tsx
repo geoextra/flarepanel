@@ -26,6 +26,7 @@ import { LinkButton } from '@/components/ui/button';
 import { getCookiesFn } from '@/hooks/use-cookie-store';
 import type { RouterOutputs } from '@/trpc/client';
 import { op } from '@/utils/op';
+import { takeReturnPath } from '@/utils/resume-after-sign-in';
 
 if (import.meta.env.VITE_OP_CLIENT_ID) {
   op.init();
@@ -151,6 +152,24 @@ function OpIdentify() {
   return null;
 }
 
+// After a sign-in that a page asked for (utils/resume-after-sign-in.ts).
+function ResumeAfterSignIn() {
+  const context = useRouteContext({ strict: false });
+  const userId = context.session?.user?.id;
+
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+    const path = takeReturnPath();
+    if (path && path !== window.location.pathname + window.location.search) {
+      window.location.assign(path);
+    }
+  }, [userId]);
+
+  return null;
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -160,6 +179,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body className="grainy min-h-screen bg-def-100 font-sans text-sm antialiased">
         <BrandDefs />
         <OpIdentify />
+        <ResumeAfterSignIn />
         <Providers>{children}</Providers>
         <ThemeScriptOnce />
         <Scripts />

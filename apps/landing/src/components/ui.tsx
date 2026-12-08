@@ -88,6 +88,35 @@ export function EarlyAccessButton({
   );
 }
 
+/**
+ * A quiet text link to the live demo, for under a row of buttons. Renders
+ * nothing until `site.liveDemo` is set.
+ */
+export function LiveDemoLink({
+  label = 'Live demo with sample data',
+  className = '',
+}: {
+  label?: string;
+  className?: string;
+}) {
+  if (!site.liveDemo) {
+    return null;
+  }
+  return (
+    <a
+      className={`group inline-flex items-center gap-1.5 font-medium text-[15px] text-paper underline decoration-rule-strong underline-offset-[0.3em] transition-colors hover:decoration-ember ${className}`}
+      href={site.liveDemo}
+    >
+      {label}
+      <ArrowRight
+        aria-hidden
+        className="size-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-0.5"
+        strokeWidth={2}
+      />
+    </a>
+  );
+}
+
 export function TextLink({
   href,
   children,

@@ -9,7 +9,8 @@
     "test": "bun test --isolate",
     "typecheck": "tsc --noEmit",
     "with-env": "dotenv -e ../../.env -c --",
-    "send": "bun run with-env bun src/send.ts"
+    "send": "bun run with-env bun src/send.ts",
+    "demo:backfill": "bun src/demo/backfill.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "2.0.2",
