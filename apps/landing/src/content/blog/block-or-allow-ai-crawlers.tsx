@@ -9,6 +9,7 @@ export const meta: PostMeta = {
   description:
     'OpenAI, Anthropic and Google each run separate bots for training, search and live answers. Which ones to allow, which to block, a robots.txt you can copy, and how to check that the bots actually listen.',
   date: '2026-12-01',
+  updated: '2026-12-10',
   author: 'FlarePanel team',
   tags: ['Guides'],
   faq: [
@@ -19,6 +20,14 @@ export const meta: PostMeta = {
     {
       q: 'Does blocking Google-Extended remove my site from AI Overviews?',
       a: 'No. Google-Extended controls whether content is used for Gemini training and grounding outside Search. AI Overviews and AI Mode are part of Google Search, which is controlled by Googlebot rules and snippet settings such as nosnippet.',
+    },
+    {
+      q: 'How do I block GPTBot?',
+      a: 'Add a group for it to robots.txt at the root of your site: "User-agent: GPTBot" followed by "Disallow: /". That stops OpenAI training crawls. ChatGPT search uses OAI-SearchBot and live answers use ChatGPT-User, so leave those allowed if you still want ChatGPT to cite you.',
+    },
+    {
+      q: 'How do I block all bots except Google?',
+      a: 'Allow Googlebot in its own group ("User-agent: Googlebot" with "Allow: /"), then disallow everyone else ("User-agent: *" with "Disallow: /"). Be aware that this also blocks Bingbot and the AI search bots, so the site can drop out of Bing, Copilot, ChatGPT search and Perplexity.',
     },
     {
       q: 'Do AI crawlers respect robots.txt?',
@@ -119,6 +128,12 @@ Sitemap: https://example.com/sitemap.xml`}</Pre>
         Robots.txt applies per host, so <Code>docs.example.com</Code> needs its
         own file. OpenAI notes that its systems can take about a day to pick up
         a change.
+      </p>
+      <p>
+        To build a file for your own site, use the free{' '}
+        <A href="/tools/robots-txt-generator">robots.txt generator</A>, then
+        test which AI bots your live file lets in with the{' '}
+        <A href="/tools/ai-crawler-checker">AI crawler checker</A>.
       </p>
 
       <h2>On Cloudflare? You can enforce it</h2>

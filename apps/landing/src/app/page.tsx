@@ -13,9 +13,9 @@ import { ORGANIZATION_ID, pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'FlarePanel: open-source analytics that runs on Cloudflare',
+  title: 'FlarePanel: open-source Google Analytics alternative on Cloudflare',
   description:
-    'Open-source analytics on Cloudflare that also sees AI crawlers and AI answers: realtime dashboards, funnels, session replay and an MCP server. No servers.',
+    'Cookieless, open-source analytics on Cloudflare, an alternative to Google Analytics and Plausible: funnels, session replay, AI crawler tracking and MCP.',
   path: '/',
   alternateTypes: {
     'text/markdown': '/index.md',

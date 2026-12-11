@@ -12,9 +12,8 @@ export const op = new OpenPanel({
   trackOutgoingLinks: true,
   trackAttributes: true,
   filter: shouldSendAnalyticsEvent,
-  // sessionReplay: {
-  //   enabled: true,
-  // }
+  // No session replay in the dashboard: it shows customers' own analytics
+  // data, so we do not record it, even masked.
 });
 
 // Every funnel event carries the marketing first touch, so sign-ups and

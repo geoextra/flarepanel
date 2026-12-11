@@ -226,10 +226,12 @@ export const SCRIPT_HASH =
  * standard queue snippet, then op1.js from flarepanel.dev. No cookies.
  * Allowed by ANALYTICS_SCRIPT_HASH; a test keeps them in step.
  */
-export const ANALYTICS_SCRIPT = `window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:"call"===r||"apply"===r||"bind"===r?t[r]:function(){n.push([r].concat([].slice.call(arguments)))}},has:function(t,r){return"q"===r}})}();window.op('init',{clientId:'9cd44d9d-c1c1-49cd-a68d-f469c29121e2',trackScreenViews:true,trackOutgoingLinks:true});`;
+export const ANALYTICS_SCRIPT = `window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:"call"===r||"apply"===r||"bind"===r?t[r]:function(){n.push([r].concat([].slice.call(arguments)))}},has:function(t,r){return"q"===r}})}();window.op('init',{clientId:'9cd44d9d-c1c1-49cd-a68d-f469c29121e2',trackScreenViews:true,trackOutgoingLinks:true,sessionReplay:{enabled:true,maskAllText:false}});`;
 export const ANALYTICS_SCRIPT_HASH =
-  'sha256-nOpL+uya62xXTNaRmZl/7AjMdFdUfKB3REiYcELU43w=';
+  'sha256-tLdFpJ4jc5vNUeQjvISTjY2nRrBAlyaA3PgaOJuHorA=';
 export const ANALYTICS_SRC = 'https://flarepanel.dev/op1.js';
+/** The session replay recorder op1.js loads next to itself. */
+export const ANALYTICS_REPLAY_SRC = 'https://flarepanel.dev/op1-replay.js';
 export const ANALYTICS_API = 'https://api.flarepanel.dev';
 
 const THEME_ICON =

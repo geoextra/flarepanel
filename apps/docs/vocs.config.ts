@@ -8,7 +8,7 @@ const GITHUB = 'https://github.com/flarepanel-dev/flarepanel';
  */
 const ANALYTICS_CLIENT_ID = 'd53bd258-b2ff-4118-89e8-4570e1c273ac';
 const ANALYTICS_SNIPPET = `window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:"call"===r||"apply"===r||"bind"===r?t[r]:function(){n.push([r].concat([].slice.call(arguments)))}},has:function(t,r){return"q"===r}})}();
-if(!window.__fpInit){window.__fpInit=1;window.op('init',{clientId:'${ANALYTICS_CLIENT_ID}',trackScreenViews:true,trackOutgoingLinks:true,trackAttributes:true,trackWebVitals:true});var s=document.createElement('script');s.src='https://flarepanel.dev/op1.js';s.async=true;document.head.appendChild(s);}`;
+if(!window.__fpInit){window.__fpInit=1;window.op('init',{clientId:'${ANALYTICS_CLIENT_ID}',trackScreenViews:true,trackOutgoingLinks:true,trackAttributes:true,trackWebVitals:true,sessionReplay:{enabled:true,maskAllText:false}});var s=document.createElement('script');s.src='https://flarepanel.dev/op1.js';s.async=true;document.head.appendChild(s);}`;
 
 export default defineConfig({
   title: 'FlarePanel',

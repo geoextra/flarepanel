@@ -212,6 +212,20 @@ export const COMPARISONS: Comparison[] = [
       'You want a large free tier: 1M events a month.',
       'You want a built-in AI analyst without bringing your own AI key.',
     ],
+    faq: [
+      {
+        q: 'Is FlarePanel a PostHog alternative?',
+        a: 'Yes, for web and product analytics: funnels, retention, profiles, session replay, revenue, an AI assistant and an MCP server. FlarePanel sets no cookies, while PostHog sets a 365-day cookie unless you turn on its cookieless mode. PostHog is the broader platform, with a 1M-event free tier and US or EU hosting.',
+      },
+      {
+        q: 'Can I self-host PostHog or FlarePanel with every feature?',
+        a: "FlarePanel self-hosts with every feature, on your own Cloudflare account or with Docker. PostHog's paid-plan features are Cloud-only, and its docs call self-hosting unsupported.",
+      },
+      {
+        q: 'How is pricing different?',
+        a: 'PostHog has a $0 base and bills per event after the first 1M. FlarePanel has fixed monthly plans by event volume, from $1 a month for 5,000 events, with every feature on every plan.',
+      },
+    ],
   },
   {
     slug: 'plausible',
@@ -290,6 +304,20 @@ export const COMPARISONS: Comparison[] = [
       'Your data must be stored only in the EU, on European-owned infrastructure.',
       'You want a provider incorporated in the EU.',
     ],
+    faq: [
+      {
+        q: 'Is FlarePanel a Plausible alternative?',
+        a: 'Yes. Both are cookieless, open source (AGPL-3.0) and simple to add with one script. FlarePanel adds product analytics (profiles, retention, cohorts), session replay and an AI assistant on every plan, and starts at $1 a month. Plausible starts at $9 a month and stores data only in the EU.',
+      },
+      {
+        q: 'Which one should I self-host?',
+        a: "Plausible's Community Edition leaves out funnels, revenue goals and SSO. FlarePanel self-hosts with every feature, on your own Cloudflare account with no server to run, or with Docker.",
+      },
+      {
+        q: 'Does FlarePanel have an MCP server like Plausible?',
+        a: "Yes. Both have one, so AI tools such as Claude or Cursor can query your analytics. FlarePanel's is read-only per project and included on every plan.",
+      },
+    ],
   },
   {
     slug: 'google-analytics',
@@ -367,6 +395,20 @@ export const COMPARISONS: Comparison[] = [
       'You need it free at any volume.',
       'You already work in Google’s tools, such as Search Console and BigQuery export.',
     ],
+    faq: [
+      {
+        q: 'What is a good open-source alternative to Google Analytics?',
+        a: 'FlarePanel is an open-source (AGPL-3.0) Google Analytics alternative that sets no cookies, runs on Cloudflare, and can be self-hosted with every feature. It covers pageviews, sources, funnels, retention, revenue and session replay, and also shows AI crawlers such as GPTBot and ClaudeBot.',
+      },
+      {
+        q: 'Does FlarePanel need a cookie banner like Google Analytics?',
+        a: "FlarePanel sets no cookies and stores no IP addresses; visitor ids are hashed and change every day. Google Analytics sets _ga cookies for 2 years, and Google requires consent where the law does. Whether you need a banner depends on your own setup and your lawyer's view.",
+      },
+      {
+        q: 'How long is data kept?',
+        a: 'The free Google Analytics keeps detailed data for up to 14 months. FlarePanel keeps your raw events as long as your project exists.',
+      },
+    ],
   },
   {
     slug: 'umami',
@@ -441,6 +483,16 @@ export const COMPARISONS: Comparison[] = [
       'You want a free plan for a small site (100K events a month).',
       'You need to choose a US or EU data region.',
     ],
+    faq: [
+      {
+        q: 'Is FlarePanel an Umami alternative?',
+        a: 'Yes. Both are open source and cookieless. FlarePanel includes session replay and an AI assistant on every plan (Umami has replay on Business and up), and self-hosts on Cloudflare Workers with no server or database to run.',
+      },
+      {
+        q: 'Which is cheaper?',
+        a: "Umami has a free hobby plan of 100K events a month and Pro from $20 a month. FlarePanel's paid plans start at $1 a month for 5,000 events, with every feature.",
+      },
+    ],
   },
   {
     slug: 'mixpanel',
@@ -514,6 +566,16 @@ export const COMPARISONS: Comparison[] = [
       'You want a large free plan: 1M events and 10K replays a month.',
       'You need data residency in the US, EU or India.',
       'You want a built-in AI analyst without bringing your own AI key.',
+    ],
+    faq: [
+      {
+        q: 'Is FlarePanel a Mixpanel alternative for a small startup?',
+        a: 'Yes. FlarePanel has funnels, retention, cohorts, profiles, session replay and revenue on every plan, from $1 a month, with no cookies by default. Mixpanel has a bigger free plan (1M events) and pay-per-event pricing above it.',
+      },
+      {
+        q: 'Is FlarePanel open source?',
+        a: 'Yes. The platform is AGPL-3.0 and the SDKs are MIT, so you can self-host it on your own Cloudflare account or with Docker. Mixpanel publishes its SDKs, but no public platform source was found.',
+      },
     ],
   },
   {
