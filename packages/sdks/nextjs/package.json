@@ -29,9 +29,9 @@
   "devDependencies": {
     "@flarepanel/tsconfig": "workspace:*",
     "@types/react": "catalog:",
-    "next": "15.0.3",
-    "react": "19.1.1",
-    "react-dom": "19.1.1",
+    "next": "15.5.29",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tsup": "7.3.0",
     "typescript": "catalog:"
   }

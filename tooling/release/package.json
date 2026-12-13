@@ -9,12 +9,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "openai": "7.25.0",
-    "semver": "7.6.0"
+    "openai": "7.71.0",
+    "semver": "7.8.6"
   },
   "devDependencies": {
     "@flarepanel/tsconfig": "workspace:*",
-    "@types/semver": "7.5.7",
+    "@types/semver": "7.8.0",
     "bun-types": "1.4.4",
     "typescript": "catalog:"
   }

@@ -9,12 +9,12 @@
   },
   "dependencies": {
     "arg": "5.0.2",
-    "semver": "7.6.0"
+    "semver": "7.8.6"
   },
   "devDependencies": {
     "@flarepanel/tsconfig": "workspace:*",
     "@types/node": "catalog:",
-    "@types/semver": "7.5.7",
+    "@types/semver": "7.8.0",
     "typescript": "catalog:"
   }
 }

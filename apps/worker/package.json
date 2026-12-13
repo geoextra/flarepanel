@@ -14,21 +14,21 @@
     "cf-typegen": "bun scripts/cf-typegen.ts"
   },
   "dependencies": {
-    "@clickhouse/client-web": "1.18.5",
+    "@clickhouse/client-web": "1.25.0",
     "@flarepanel/core": "workspace:*",
     "@flarepanel/db": "workspace:*",
     "@flarepanel/email": "workspace:*",
     "@flarepanel/platform": "workspace:*",
     "@flarepanel/redis": "workspace:*",
     "@flarepanel/shared": "workspace:*",
-    "@noble/hashes": "2.4.0",
+    "@noble/hashes": "2.5.0",
     "elysia": "1.4.30"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261121.1",
+    "@cloudflare/workers-types": "5.20261203.1",
     "@flarepanel/tsconfig": "workspace:*",
     "typescript": "catalog:",
-    "wrangler": "4.168.0",
+    "wrangler": "4.171.0",
     "bun-types": "1.4.4"
   }
 }

@@ -37,8 +37,8 @@
     "nuxt": "^3.0.0 || ^4.0.0"
   },
   "devDependencies": {
-    "@nuxt/kit": "3.20.2",
-    "@nuxt/module-builder": "1.0.2",
+    "@nuxt/kit": "3.21.11",
+    "@nuxt/module-builder": "1.0.4",
     "@nuxt/types": "2.18.1",
     "@flarepanel/tsconfig": "workspace:*",
     "@types/node": "catalog:",

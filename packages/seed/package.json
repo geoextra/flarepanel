@@ -13,7 +13,7 @@
     "demo:backfill": "bun src/demo/backfill.ts"
   },
   "dependencies": {
-    "@node-rs/argon2": "2.0.2",
+    "@node-rs/argon2": "2.2.2",
     "@flarepanel/db": "workspace:*",
     "@flarepanel/shared": "workspace:*"
   },
