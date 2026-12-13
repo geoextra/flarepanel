@@ -42,6 +42,7 @@ export type SessionReplayOptions = {
    * canvas (WebGL, WebGPU, WASM apps): without it the replay shows an empty
    * box there. Masking does not reach into a canvas, so everything drawn on
    * it is recorded; keep a canvas out with `blockSelector`.
+   * The dashboard's replay player does not draw these pictures yet.
    */
   recordCanvas?: boolean;
   /** Canvas pictures per second when `recordCanvas` is on. Defaults to 2. */
