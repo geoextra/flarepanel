@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { sanitizeReplayEvent } from './replay-sanitize';
 import {
   getClick,
   isUserInteraction,
@@ -241,7 +242,11 @@ export function ReplayProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addEvent = useCallback(
-    (event: ReplayRecordEvent) => {
+    (recorded: ReplayRecordEvent) => {
+      const event = sanitizeReplayEvent(recorded);
+      if (!event) {
+        return;
+      }
       playerRef.current?.addEvent(event);
       collectActivity(event);
     },

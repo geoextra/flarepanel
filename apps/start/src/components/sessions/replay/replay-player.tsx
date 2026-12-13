@@ -13,6 +13,7 @@ import {
   SPEED_OPTIONS,
   useReplayContext,
 } from './replay-context';
+import { sanitizeReplayEvents } from './replay-sanitize';
 import {
   getRecordedDimensions,
   hasCanvasFrames,
@@ -139,7 +140,7 @@ function PhoneFrame({
 }
 
 export function ReplayPlayer({
-  events,
+  events: recording,
   url,
   overlay,
 }: {
@@ -161,6 +162,8 @@ export function ReplayPlayer({
   const [size, setSize] = useState<Size | null>(null);
   const sizeRef = useRef<Size | null>(null);
 
+  // A recording is untrusted; the player only gets what is safe to rebuild.
+  const events = useMemo(() => sanitizeReplayEvents(recording), [recording]);
   const recorded = useMemo(() => getRecordedDimensions(events), [events]);
   const aspectRatio = recorded
     ? recorded.width / recorded.height
@@ -219,7 +222,8 @@ export function ReplayPlayer({
             mouseTail: MOUSE_TAIL,
             // Drawing recorded canvas frames makes rrweb allow scripts in the
             // replay's sandboxed iframe, so only recordings that have such
-            // frames get it.
+            // frames get it, and only after replay-sanitize.ts took out
+            // everything a recording could run there.
             UNSAFE_replayCanvas: hasCanvasFrames(events),
           },
         }) as unknown as ReplayPlayerInstance;
