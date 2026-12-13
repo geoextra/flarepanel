@@ -34,39 +34,76 @@ jobs:
     if: vars.DEPLOY_INSTALL == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      # Also what the steps below keep out of the log (`install-config run`).
-      API_CONFIG: ${{ secrets.API_CONFIG }}
-      DASHBOARD_CONFIG: ${{ secrets.DASHBOARD_CONFIG }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/setup
+      # The workspace's setup (.github/actions/setup), with each action at a
+      # reviewed commit and without the shared cache: what is installed and
+      # generated here ends up in the deploy.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: ".bun-version"
+
+      # No secret is set up to here: the dependencies' install scripts and
+      # the actions above run without one.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Codegen
+        run: bun run codegen
 
       - name: Write the install's configuration
+        env:
+          API_CONFIG: ${{ secrets.API_CONFIG }}
+          DASHBOARD_CONFIG: ${{ secrets.DASHBOARD_CONFIG }}
         run: |
           set -euo pipefail
           bun scripts/install-config.ts write apps/worker/wrangler.jsonc apps/worker/wrangler.install.json API_CONFIG
           bun scripts/install-config.ts write apps/start/wrangler.jsonc apps/start/wrangler.install.json DASHBOARD_CONFIG
 
+      # From here each step gets the settings too, for `install-config run`
+      # to keep them out of the log, and the Cloudflare token only where
+      # something is sent to Cloudflare.
       - name: Migrate the database
         working-directory: apps/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          API_CONFIG: ${{ secrets.API_CONFIG }}
+          DASHBOARD_CONFIG: ${{ secrets.DASHBOARD_CONFIG }}
         run: bun ../../scripts/install-config.ts run -- bunx wrangler d1 migrations apply DB --remote -c wrangler.install.json
 
       - name: Deploy the API
         working-directory: apps/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          API_CONFIG: ${{ secrets.API_CONFIG }}
+          DASHBOARD_CONFIG: ${{ secrets.DASHBOARD_CONFIG }}
         run: bun ../../scripts/install-config.ts run -- bunx wrangler deploy -c wrangler.install.json
 
-      - name: Deploy the dashboard
+      - name: Build the dashboard
         working-directory: apps/start
         env:
+          API_CONFIG: ${{ secrets.API_CONFIG }}
+          DASHBOARD_CONFIG: ${{ secrets.DASHBOARD_CONFIG }}
           # The build reads the configuration to deploy from here.
           WRANGLER_CONFIG: wrangler.install.json
           NODE_ENV: production
           NODE_OPTIONS: --max-old-space-size=8192
-        run: |
-          set -euo pipefail
-          bun ../../scripts/install-config.ts run -- bun run build
-          bun ../../scripts/install-config.ts run -- bunx wrangler deploy
+        run: bun ../../scripts/install-config.ts run -- bun run build
+
+      - name: Deploy the dashboard
+        working-directory: apps/start
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          API_CONFIG: ${{ secrets.API_CONFIG }}
+          DASHBOARD_CONFIG: ${{ secrets.DASHBOARD_CONFIG }}
+        run: bun ../../scripts/install-config.ts run -- bunx wrangler deploy
