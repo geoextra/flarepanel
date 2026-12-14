@@ -1,9 +1,9 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { wrapVinxiConfigWithSentry } from '@sentry/tanstackstart-react';
 import tailwindcss from '@tailwindcss/vite';
-import { nitroV2Plugin } from '@tanstack/nitro-v2-vite-plugin';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
+import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
 import viteTsConfigPaths from 'vite-tsconfig-paths';
 
@@ -18,7 +18,7 @@ const plugins = [
 
 if (process.env.NITRO) {
   plugins.unshift(
-    nitroV2Plugin({
+    nitro({
       preset: 'node-server',
       compatibilityDate: '2025-10-21',
     })

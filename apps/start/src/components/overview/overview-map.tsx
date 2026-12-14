@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import WorldMap from 'react-svg-worldmap';
+import { WorldMap } from 'react-svg-worldmap';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import { useOverviewOptions } from './useOverviewOptions';
 import { useEventQueryFilters } from '@/hooks/use-event-query-filters';

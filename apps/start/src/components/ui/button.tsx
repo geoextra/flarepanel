@@ -214,9 +214,7 @@ const LinkButton = ({
   };
   if (href && to === undefined) {
     const content =
-      typeof children === 'function'
-        ? children({ isActive: false, isTransitioning: false })
-        : children;
+      typeof children === 'function' ? children({ isActive: false }) : children;
     return (
       <a
         className={cn(buttonVariants({ variant, size, className }))}

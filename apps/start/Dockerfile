@@ -59,8 +59,9 @@ RUN cd apps/start && NITRO=1 SELF_HOSTED=1 bun run build
 
 # RUNNER — node:${NODE_VERSION}-slim, and only `.output`.
 #
-# The Nitro output is standalone: it ships its own `.output/server/node_modules` and `.output/public` holds every asset
-# `/login` references, so the workspace `node_modules` and source copies are dead weight.
+# The Nitro output is standalone: the server's dependencies are bundled into `.output/server` (`esm-env`, which
+# @number-flow/react imports at runtime, as its Node variant) and `.output/public` holds every asset `/login`
+# references, so the workspace `node_modules` and source copies are dead weight.
 #
 # apt: `curl` for the CMD-SHELL HEALTHCHECKs, `ca-certificates` for it. `openssl` and `libssl3` are not named: `curl`
 # pulls libssl3 and `ca-certificates` pulls openssl, and Node bundles its own OpenSSL and CA store.
@@ -79,28 +80,6 @@ RUN apt-get update && \
 WORKDIR /app/apps/start
 
 COPY --from=build --chown=node:node /app/apps/start/.output ./.output
-
-# The standalone Nitro output preserves the target package name for the
-# esm-env -> esm-env-runtime override. @number-flow/react imports "esm-env"
-# at runtime, so keep that package name resolvable inside the SSR bundle.
-RUN set -eux; \
-    node_modules="/app/apps/start/.output/server/node_modules"; \
-    test -d "${node_modules}/esm-env-runtime"; \
-    if [ ! -d "${node_modules}/esm-env" ]; then \
-        mkdir -p "${node_modules}/esm-env"; \
-        cp "${node_modules}/esm-env-runtime/node.js" "${node_modules}/esm-env/index.js"; \
-        printf '%s\n' \
-            '{' \
-            '  "name": "esm-env",' \
-            '  "version": "1.1.4",' \
-            '  "type": "module",' \
-            '  "exports": "./index.js"' \
-            '}' \
-            > "${node_modules}/esm-env/package.json"; \
-    fi; \
-    chown -R node:node "${node_modules}/esm-env"; \
-    cd /app/apps/start/.output/server; \
-    node --input-type=module -e 'const assert = await import("node:assert/strict"); const env = await import("esm-env"); assert.equal(env.BROWSER, false, "esm-env BROWSER should be false in the Node SSR runtime"); assert.equal(env.NODE, true, "esm-env NODE should be true in the Node SSR runtime"); assert.equal(env.DEV, false, "esm-env DEV should be false in the production runtime");'
 
 # The SSR server reads `.output` and writes nothing. `node` (uid 1000) is
 # created by the base image.

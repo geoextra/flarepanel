@@ -15,7 +15,7 @@ const VALID_COOKIES = [
 const COOKIE_EVENT_NAME = '__cookie-change';
 
 const setCookieFn = createServerFn({ method: 'POST' })
-  .inputValidator(
+  .validator(
     z.object({
       key: z.enum(VALID_COOKIES),
       value: z.string(),
